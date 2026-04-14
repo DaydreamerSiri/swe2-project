@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduQuiz - Gruppe</title>
+
+    <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+</head>
+
+<body>
+<header>
+    <div class="bg-primary-purple py-4 shadow-md">
+        <div class="container mx-auto flex items-center justify-between px-4 relative">
+            <!-- Left Section -->
+            <div class="absolute left-4 flex items-center gap-4">
+                <button class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg" th:text="${user.role}">
+                </button>
+                <a th:href="@{/logout}"
+                   class="p-2 bg-misc-green text-black rounded-full text-sm text-center hover:bg-green-700">
+                    Ausloggen
+                </a>
+            </div>
+
+            <!-- Center Section -->
+            <h1 class="text-4xl font-bold text-black mx-auto text-center">
+                EduQuiz
+            </h1>
+
+            <!-- Right Section -->
+            <div>
+                <button class="bg-white text-black px-4 py-2 rounded-full shadow hover:shadow-lg" th:text="${user.name}">
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-4xl mx-auto mt-8 bg-primary-steelblue rounded-lg p-6 shadow-lg">
+    <div class="bg-misc-gray p-2 py-1 rounded-full mb-3">
+        <div class="flex justify-between items-center">
+            <a th:href="@{/homepage-t}"
+               class="px-2 py-2 rounded-full shadow bg-primary-lightGray mr-4">
+                <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back" />
+            </a>
+            <h2 class="text-center justify-center text-xl font-bold text-black" th:text="${group.groupName}">Gruppe</h2>
+            <button class="bg-transparent px-3 py-1.5 justify-end border-0">
+                <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6" alt="edit-button">
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-misc-gray p-2 py-1 rounded-lg shadow text-black">
+        <p class="mt-2 ml-2" th:text="${group.groupDescription}"></p>
+        <div class="flex justify-center font-bold space-x-10">
+            <p class="mt-5 mr-5"> Nummer: XXX</p>
+            <p class="mt-5 mr-5"> Passwort: XXX</p>
+        </div>
+    </div>
+
+    <div class="flex justify-end items-center">
+        <button class="bg-transparent text-black px-2 py-2 mb-6 border0 mt-[-44px]">
+            <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6" alt="edit-button">
+        </button>
+    </div>
+
+    <!-- Quizzes Section -->
+    <div>
+        <div th:each="quiz: ${quizzes}"
+             class="flex flex-row m-[430px] mb-40 mt-[-0px] ml-[-0px] bg-[#D5D5D5] p-2 rounded-lg shadow justify-between items-center border-r-4">
+            <div class="flex items-center">
+                <!-- "Testen" Button -->
+                <a th:href="@{/quizplay/teacher/{quizId}(quizId=${quiz.quizId})}"
+                   class="bg-primary-accent text-white px-4 py-2 rounded-lg shadow font-bold">
+                    Testen
+                </a>
+                <p class="font-bold text-black ml-2" th:text="${quiz.quizName ?: 'Kein Name verfügbar'}"></p>
+            </div>
+            <div class="flex items-center">
+                <a th:href="@{/quizpage-t-edit/{quizId}(quizId=${quiz.quizId})}">
+                    <button class="flex bg-primary-white text-black px-4 py-2 border-0">
+                        <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6" alt="edit-button">
+                    </button>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-6">
+        <button class="bg-primary-white text-black font-bold px-6 py-3 rounded-lg shadow-lg flex items-center justify-center space-x-2 mt-[420px]">
+            <a class="flex items-center" th:href="@{/createQuizPopup(groupId=${group.groupId})}">
+                <span class="w-[15rem]">Neuen Test erstellen</span>
+                <img src="/image/plus-CLPfAFvQ.png" class="w-8 h-8" alt="addieren">
+            </a>
+        </button>
+    </div>
+
+    <div class="flex justify-end items-center">
+        <a th:href="@{/statisticsPage-T/group/{groupId}(groupId=${group.groupId})}"
+           class=" flex flex-row-revers items-center bg-primary-white w-[300px] h-[250px] rounded-lg font-bold border-2 border-black shadow mb-10 text-center mt-[-200px] mr-4  ">
+            <span class="text-lg font-bold text-primary-darkGray">Gesamtstatistik der Gruppe anzeigen</span>
+        </a>
+    </div>
+</main>
+</body>
+</html>

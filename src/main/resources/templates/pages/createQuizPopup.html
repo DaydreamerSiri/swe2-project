@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EduQuiz - Quiz erstellen</title>
+
+    <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+</head>
+<body class="flex justify-center items-center flex-col bg-gray-900">
+<!--Popup Gruppe erstellen-->
+<div class="block rounded-2xl mt-20 bg-misc-gray">
+    <div class="py-2 px-20 bg-primary-steelblue rounded-t-2xl">
+        <p>Test erstellen</p>
+    </div>
+
+    <!-- Form for quiz creation -->
+    <form th:action="@{/quiz/create}" method="post" class="flex flex-col items-center mt-1">
+        <input type="hidden" name="groupId" th:value="${groupId}" />
+
+        <div class="my-2 block">
+            <label for="quizName" class="block text-sm font-medium text-gray-700">
+                Quiz Name
+            </label>
+            <input
+                    id="quizName"
+                    name="quizName"
+                    class="block rounded-md text-center py-1 px-4 mb-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none focus:ring-0"
+                    type="text"
+                    placeholder="Testname"
+                    required
+            />
+            <label for="quizDescription" class="block text-sm font-medium text-gray-700">
+                Quiz Description
+            </label>
+            <textarea
+                    id="quizDescription"
+                    name="quizDescription"
+                    class="rounded-md text-center py-2 px-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none focus:ring-0"
+                    placeholder="Testbeschreibung"
+                    required
+            ></textarea>
+            <input type="hidden" name="visibility" value="PUBLIC" />
+        </div>
+
+        <div class="flex flex-col items-center justify-center mt-1 mb-3">
+            <button
+                    type="submit"
+                    class="text-center bg-misc-green py-3 px-20 rounded-2xl text-sm font-light"
+            >
+                Erstellen
+            </button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

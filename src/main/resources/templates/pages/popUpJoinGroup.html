@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gruppe beitreten</title>
+    <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css" />
+</head>
+<body class="flex justify-center items-center flex-col bg-gray-900">
+<div class="block rounded-2xl mt-10 mb-10 bg-misc-gray">
+    <div class="py-2 px-20 bg-primary-steelblue rounded-t-2xl">
+        <p>Gruppe beitreten</p>
+    </div>
+    <form action="/joinGroup" method="post" class="flex flex-col items-center justify-center mt-1">
+        <div class="my-2 block">
+            <input
+                    name="groupNumber"
+                    class="block rounded-md text-center py-1 px-4 mb-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none focus:ring-0"
+                    type="text"
+                    placeholder="Gruppen-nummer"
+                    required
+            />
+            <input
+                    name="groupPassword"
+                    class="block rounded-md text-center py-1 px-4 mb-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none focus:ring-0"
+                    type="text"
+                    placeholder="Gruppen-passwort"
+                    required
+            />
+        </div>
+        <button
+                class="text-center bg-misc-green py-3 px-20 rounded-2xl text-sm font-light"
+                type="submit"
+        >
+            Beitreten
+        </button>
+    </form>
+</div>
+</body>
+</html>

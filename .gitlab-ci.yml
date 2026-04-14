@@ -1,0 +1,23 @@
+stages:
+  - test
+
+unit-tests:
+  stage: test
+  image: maven:3.9.4-eclipse-temurin-17
+  script:
+    - echo "Running Unit Tests..."
+    - mvn clean test -Dtest=com.eduquiz.backend.controller.Unit.GroupControllerUnitTest
+
+integration-tests:
+  stage: test
+  image: maven:3.9.4-eclipse-temurin-17
+  script:
+    - echo "Running Integration Tests..."
+    - mvn clean test -Dtest=com.eduquiz.backend.controller.integration.GroupControllerIntegrationTest
+
+system-tests:
+  stage: test
+  image: maven:3.9.4-eclipse-temurin-17
+  script:
+    - echo "Running System Tests..."
+    - mvn clean test -Dtest=com.eduquiz.backend.System.SystemTest

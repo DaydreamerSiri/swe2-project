@@ -1,0 +1,123 @@
+package com.eduquiz.backend.controller;
+
+import com.eduquiz.backend.entity.Group;
+import com.eduquiz.backend.entity.Quiz;
+import com.eduquiz.backend.entity.User;
+import com.eduquiz.backend.repository.GroupRepository;
+import com.eduquiz.backend.repository.QuizRepository;
+import com.eduquiz.backend.repository.UserRepository;
+import jakarta.servlet.http.HttpSession;
+import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
+import java.util.Optional;
+
+@Controller
+public class GroupController {
+
+    private final GroupRepository groupRepository;
+
+    private final UserRepository userRepository;
+
+    private final QuizRepository quizRepository;
+
+    public GroupController(GroupRepository groupRepository, UserRepository userRepository, QuizRepository quizRepository) {
+        this.groupRepository = groupRepository;
+        this.userRepository = userRepository;
+        this.quizRepository = quizRepository;
+    }
+
+
+        private boolean addLoggedInUserToModel(HttpSession session, Model model) {
+            User loggedInUser = (User) session.getAttribute("loggedInUser");
+            if (loggedInUser == null) {
+                return false;
+            }
+            model.addAttribute("user", loggedInUser);
+            return true;
+        }
+
+    @GetMapping("/homepage-t")
+    public String showAllGroups(HttpSession session, Model model) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+        User loggedUser = (User) model.getAttribute("user");
+        Optional<User> userWithGroupsOptional = userRepository.findByIdWithGroups(loggedUser.getUserId());
+
+        if (userWithGroupsOptional.isPresent()) {
+            User userWithGroups = userWithGroupsOptional.get();
+            model.addAttribute("groups", userWithGroups.getGroups());
+        } else {
+            model.addAttribute("groups", List.of());
+        }
+
+        return "pages/homepage-t";
+    }
+
+
+    @Transactional
+    @PostMapping("/createGroup")
+    public String createGroup(
+            @RequestParam("groupName") String groupName,
+            @RequestParam("groupPassword") String groupPassword,
+            @RequestParam("groupDescription") String groupDescription,
+            HttpSession session,
+            Model model
+    ) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        User loggedUser = (User) model.getAttribute("user");
+        User userEnsured = userRepository.findByIdWithGroups(loggedUser.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Group group = new Group();
+        group.setGroupName(groupName);
+        group.setGroupPassword(groupPassword);
+        group.setGroupDescription(groupDescription);
+        group.setGroupNumber((int) (Math.random() * 1000));
+
+        group.getParticipants().add(userEnsured);
+        userEnsured.getGroups().add(group);
+
+        groupRepository.save(group);
+        userRepository.save(userEnsured);
+
+        return "redirect:/homepage-t";
+    }
+    @GetMapping({"/grouppage-t/{groupId}", "/grouppage-s/{groupId}"})
+    public String showGroupDetails(@PathVariable("groupId") Integer groupId, Model model, HttpSession session) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+        User loggedUser = (User) model.getAttribute("user");
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new IllegalArgumentException("Gruppe nicht gefunden"));
+        List<Quiz> quizzes = quizRepository.findByGroup_GroupId(groupId);
+
+        model.addAttribute("group", group);
+        model.addAttribute("quizzes", quizzes);
+
+        assert loggedUser != null;
+        return loggedUser.getRole() == User.Role.TEACHER ? "pages/grouppage-t" : "pages/grouppage-s";
+    }
+
+    /**
+     * Displays the form for creating a new quiz within a group.
+     */
+    @GetMapping("/grouppage-t/{groupId}/createQuiz")
+    public String showCreateQuizForm(@PathVariable("groupId") Integer groupId, Model model) {
+        // Add the group ID to the model for the form
+        model.addAttribute("groupId", groupId);
+        return "pages/createQuizPopup";
+    }
+}
+

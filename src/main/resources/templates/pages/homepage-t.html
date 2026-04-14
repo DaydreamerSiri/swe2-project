@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>EduQuiz</title>
+        <!-- TailwindCSS -->
+
+      <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+    </head>
+    <body>
+        <!-- Title Bar Section -->
+        <header>
+            <div class="bg-primary-purple py-4 shadow-md">
+                <div class="container mx-auto flex items-center justify-between px-4 relative">
+                    <!-- Left Section -->
+                    <div class="absolute left-4 flex items-center gap-4">
+                        <button
+                                class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg"
+                                th:text="${user.role}"
+                        >
+                        </button>
+                        <a th:href="@{/logout}"
+                           class="p-2 bg-misc-green text-black rounded-full text-sm text-center hover:bg-green-700">
+                            Ausloggen
+                        </a>
+                    </div>
+
+                    <!-- Center Section -->
+                    <h1 class="text-4xl font-bold text-black mx-auto text-center">
+                        EduQuiz
+                    </h1>
+
+                    <!-- Right Section -->
+                    <div class="">
+                        <button
+                                class="bg-white text-black px-4 py-2 rounded-full shadow hover:shadow-lg"
+                                th:text="${user.name}"
+                        ></button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+<!-- Main Content Section -->
+<main class="max-w-4xl mx-auto mt-8 bg-primary-purple rounded-lg p-6 shadow-lg">
+    <!-- Flex Container to Align Boxes -->
+    <div class="flex justify-between items-start space-x-6">
+        <!-- Dynamische Gruppenausgabe -->
+        <div th:each="group : ${groups}" class="text-center w-60">
+            <div class="bg-primary-steelblue text-black text-lg font-medium rounded-t-lg p-2">
+                <span th:text="${group.groupName}"></span>
+            </div>
+            <div class="bg-misc-gray p-5 rounded-b-md shadow-md">
+                <div class="bg-primary-white text-black text-sm rounded-md p-4 mb-5">
+                    <span th:text="${group.groupDescription}"></span>
+                </div>
+                <a th:href="@{/grouppage-t/{id}(id=${group.groupId})}"
+                   class="bg-misc-green text-black text-lg font-bold rounded-[70px] p-3 w-full hover:bg-green-700">
+                    Öffnen
+                </a>
+            </div>
+        </div>
+
+        <!-- "Neue Gruppe erstellen" Button -->
+        <div class="bg-misc-gray w-48 h-40 rounded-[50px] flex flex-col justify-center items-center mt-8 shadow-md hover:scale-105">
+            <a th:href="@{/popupcreategroup}" class="text-black text-sm mb-3">
+                <p>Neue Gruppe erstellen</p>
+                <div class="flex items-center justify-center mt-2">
+                    <div class="w-16 h-16 border-2 border-black rounded-full flex justify-center items-center text-2xl text-black">
+                        +
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

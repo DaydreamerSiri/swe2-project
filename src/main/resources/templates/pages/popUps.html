@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eduquiz</title>
+    <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+  </head>
+
+  <body class="flex justify-center items-center flex-col bg-gray-900">
+    <!--Popup Gruppe erstellen-->
+    <div class="block rounded-2xl mt-20 bg-misc-gray">
+      <div class="py-2 px-20 bg-primary-steelblue rounded-t-2xl">
+        <p>Gruppe erstellen</p>
+      </div>
+
+      <form class="flex flex-col items-center mt-1">
+        <div class="my-2 block">
+          <input
+            class="block rounded-md text-center py-1 px-4 mb-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none focus:ring-0"
+            type="text"
+            placeholder="Gruppenname"
+          />
+          <textarea
+            class="rounded-md text-center py-2 px-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none focus:ring-0"
+            placeholder="Gruppenbeschreibung"
+          ></textarea>
+        </div>
+      </form>
+
+      <div class="flex flex-col items-center justify-center mt-1 mb-3">
+        <button
+          class="text-center bg-misc-green py-3 px-20 rounded-2xl text-sm font-light"
+        >
+          Erstellen
+        </button>
+      </div>
+    </div>
+
+    <!--Popup Gruppe beitreten-->
+    <div class="block rounded-2xl mt-10 mb-10 bg-misc-gray">
+      <div class="py-2 px-20 bg-primary-steelblue rounded-t-2xl">
+        <p>Gruppe beitreten</p>
+      </div>
+
+      <form class="flex flex-col items-center justify-center mt-1">
+        <div class="my-2 block">
+          <input
+            class="block rounded-md text-center py-1 px-4 mb-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none focus:ring-0"
+            type="text"
+            placeholder="Gruppen-nummer"
+          />
+          <input
+            class="block rounded-md text-center py-1 px-4 mb-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none focus:ring-0"
+            type="text"
+            placeholder="Gruppen-passwort"
+          />
+        </div>
+      </form>
+
+      <div class="flex flex-col items-center justify-center mt-1 mb-3">
+        <button
+          class="text-center bg-misc-green py-3 px-20 rounded-2xl text-sm font-light"
+        >
+          Beitreten
+        </button>
+      </div>
+    </div>
+  </body>
+</html>

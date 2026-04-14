@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Gruppe erstellen</title>
+    <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+</head>
+<body class="flex justify-center items-center flex-col bg-gray-900">
+<!-- Popup Gruppe erstellen -->
+<div class="block rounded-2xl mt-20 bg-misc-gray">
+    <div class="py-2 px-20 bg-primary-steelblue rounded-t-2xl">
+        <p>Gruppe erstellen</p>
+    </div>
+
+    <form th:action="@{/createGroup}" method="post" class="flex flex-col items-center mt-1">
+        <div class="my-2 block">
+            <!-- Name der Gruppe -->
+            <input
+                    class="block rounded-md text-center py-1 px-4 mb-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none"
+                    type="text"
+                    name="groupName"
+                    placeholder="Gruppenname"
+                    required
+            />
+            <!-- Beschreibung -->
+            <textarea
+                    class="block rounded-md text-center py-2 px-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none"
+                    name="groupDescription"
+                    placeholder="Gruppenbeschreibung"
+                    required
+            ></textarea>
+            <!-- Passwort -->
+            <input
+                    class="block rounded-md text-center py-1 px-4 mt-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none"
+                    type="text"
+                    name="groupPassword"
+                    placeholder="Gruppenpasswort"
+                    required
+            />
+        </div>
+
+        <!-- Erstellen-Button -->
+        <button
+                type="submit"
+                class="text-center bg-misc-green py-3 px-20 rounded-2xl text-sm font-light mb-3"
+        >
+            Erstellen
+        </button>
+    </form>
+</div>
+</body>
+</html>

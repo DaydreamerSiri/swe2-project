@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>EduQuiz - Login</title>
+        <!-- Import TailwindCSS -->
+
+      <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+    </head>
+
+    <body class="flex flex-col items-center h-screen">
+        <!-- Title Bar -->
+        <header class="w-full">
+            <div class="bg-primary-purple py-4 shadow-md m-auto">
+                <h1 class="text-4xl text-black font-bold text-center">
+                    EduQuiz
+                </h1>
+            </div>
+        </header>
+
+        <!-- Login Box -->
+        <div class="relative bg-primary-purple w-96 rounded-b-lg p-5 mt-48">
+            <!-- Box Header (Anmelden Title) -->
+            <div
+                class="absolute bg-[#798CA3] text-black font-bold text-lg h-14 rounded-t-lg flex justify-center items-center"
+                style="width: 100%; top: -3.5rem; left: 0"
+            >
+                Anmelden
+            </div>
+
+            <!-- Login Form -->
+            <form   th:action="@{/loginProcess}" method="post"
+                    class="flex flex-col items-center mt-10">
+                <!-- Username Input -->
+                <input
+                        type="text"
+                        placeholder="Nutzername"
+                        name ="username"
+                        class="w-4/5 p-2 mb-4 border border-gray-300 rounded-md text-base"
+                        required
+                />
+                <!-- Password Input -->
+                <input
+                        type="password"
+                        placeholder="Passwort"
+                        name="password"
+                        class="w-4/5 p-2 mb-4 border border-gray-300 rounded-md text-base"
+                        required
+                />
+                <button
+                        type="submit"
+                        class="block w-3/5 p-3 bg-misc-green text-black rounded-[70px] text-lg font-bold mt-4 text-center hover:bg-green-700"
+                >
+                    Login
+                </button>
+            </form>
+
+            <div class="flex mx-auto items-center justify-center">
+                <a th:href="@{/registrationPage}"
+                   class="block w-3/5 p-3 bg-misc-green text-black rounded-[70px] text-lg font-bold mt-4 text-center hover:bg-green-700">
+                    Konto anlegen
+                </a>
+            </div>
+
+
+            <div class="flex mx-auto items-center justify-center mt-2">
+                <p th:if="${error == 'true'}" style="color: red;">Fehler: Ungültige Anmeldedaten!</p>
+                <p th:if="${error == 'unauthorized'}" style="color: red;">Bitte melden Sie sich an, um fortzufahren.</p>
+                <p th:if="${error == 'unauthorizedRole'}" style="color: red;">Erneut anmelden! Kein Zugriff auf diesen Seitenabschnitt</p>
+                <p th:if="${success}" style="color: green;">Registrierung erfolgreich!<br>Jetzt können Sie sich anmelden</p>
+            </div>
+        </div>
+    </body>
+</html>

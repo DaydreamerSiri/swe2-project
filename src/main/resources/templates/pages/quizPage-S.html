@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>EduQuiz - Quiz Spielen</title>
+
+    <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+</head>
+
+<body>
+<header>
+    <div class="bg-primary-purple py-4 shadow-md">
+        <div class="container mx-auto flex items-center justify-between px-4 relative">
+            <!-- Left Section -->
+            <div class="absolute left-4 flex items-center gap-4">
+                <button
+                        class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg"
+                        th:text="${user.role}"
+                >
+                </button>
+                <a th:href="@{/logout}"
+                   class="p-2 bg-misc-green text-black rounded-full text-sm text-center hover:bg-green-700">
+                    Ausloggen
+                </a>
+            </div>
+
+            <!-- Center Section -->
+            <h1 class="text-4xl font-bold text-black mx-auto text-center">
+                EduQuiz
+            </h1>
+
+            <!-- Right Section -->
+            <div class="">
+                <button
+                        class="bg-white text-black px-4 py-2 rounded-full shadow hover:shadow-lg"
+                        th:text="${user.name}"
+                ></button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container mt-20 mx-auto bg-primary-steelblue rounded-[35px] pb-52">
+    <div class="flex items-center justify-between px-10">
+        <a
+                th:href="@{/grouppage-s}"
+                class="text-4xl bg-[#D5D5D5] text-black px-8 py-2 mt-5 rounded-full shadow hover:shadow-lg mr-5">
+            <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back"/>
+        </a>
+
+        <div class="bg-[#D5D5D5] px-6 py-4 rounded-full shadow-lg mr-16 mb-2 w-full mt-8">
+            <h2 class="text-4xl justify-center font-bold text-center">
+                Test 1
+            </h2>
+        </div>
+    </div>
+
+    <!--Beschreibung-mit-beschrebigung-bearbeiten-->
+    <div class="relative bg-misc-gray text-black px-6 py-4 rounded-[35px] shadow-md ml-10 mr-10 mt-5 mb-8">
+        <p class="flex-1">
+            Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et
+            dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet
+            clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet,
+            consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat,
+            sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no
+            sea takimata sanctus est Lorem ipsum dolor sit amet.
+        </p>
+    </div>
+
+    <!--Frage-Block(weissser block)-->
+    <div class="bg-[#D5D5D5] mx-44 mt-20 pb-4 rounded-[70px] border-black border-[3px]">
+        <div class="flex items-center mt-6 ml-12 mb-10 space-x-10">
+            <h3 class="text-[30px] text-center font-bold">Frage x</h3>
+        </div>
+
+        <div class="m-10">
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-[#A9A9A9] flex items-center justify-between px-10 py-5 pl-5 rounded-[70px] hover:shadow-lg mb-3">
+                        <button class="flex-1 text-center">Antwort 1</button>
+                    </div>
+                    <div class="bg-[#A9A9A9] flex items-center justify-between px-10 py-5 pl-5 rounded-[70px] hover:shadow-lg mb-3">
+                        <button class="flex-1 text-center">Antwort 1</button>
+                    </div>
+                    <div class="bg-[#A9A9A9] flex items-center justify-between px-10 py-5 pl-5 rounded-[70px] hover:shadow-lg mb-3">
+                        <button class="flex-1 text-center">Antwort 1</button>
+                    </div>
+                    <div class="bg-[#A9A9A9] flex items-center justify-between px-10 py-5 pl-5 rounded-[70px] hover:shadow-lg mb-3">
+                        <button class="flex-1 text-center">Antwort 1</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
