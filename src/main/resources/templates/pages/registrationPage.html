@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>EduQuiz - Registration</title>
-    <!-- Import TailwindCSS -->
 
     <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
 </head>
@@ -19,27 +18,30 @@
     </div>
 </header>
 
-<!-- Login Box -->
+<!-- Registration Box -->
 <div class="relative bg-primary-purple w-96 rounded-b-lg p-5 mt-48">
-    <!-- Box Header (Anmelden Title) -->
+
+    <!-- Box Header -->
     <div
             class="absolute bg-[#798CA3] text-black font-bold text-lg h-14 rounded-t-lg flex justify-center items-center"
             style="width: 100%; top: -3.5rem; left: 0"
     >
-        Anmelden
+        Konto erstellen
     </div>
 
-    <!-- Login Form -->
-    <form   th:action="@{UserRegistrationProcess}" method="post"
-            class="flex flex-col items-center mt-10">
+    <!-- Registration Form -->
+    <form th:action="@{UserRegistrationProcess}" method="post"
+          class="flex flex-col items-center mt-10">
+
         <!-- Username Input -->
         <input
                 type="text"
                 placeholder="Nutzername"
-                name ="username"
+                name="username"
                 class="w-4/5 p-2 mb-4 border border-gray-300 rounded-md text-base"
                 required
         />
+
         <!-- Password Input -->
         <input
                 type="password"
@@ -48,17 +50,67 @@
                 class="w-4/5 p-2 mb-4 border border-gray-300 rounded-md text-base"
                 required
         />
+
+        <!-- Role Selection -->
+        <select
+                name="role"
+                id="roleSelect"
+                class="w-4/5 p-2 mb-4 border border-gray-300 rounded-md text-base"
+                required
+        >
+            <option value="STUDENT">Schüler</option>
+            <option value="TEACHER">Lehrer</option>
+        </select>
+
+        <!-- Teacher Code Input -->
+        <input
+                type="text"
+                placeholder="Lehrer-Code"
+                name="teacherCode"
+                id="teacherCodeInput"
+                class="w-4/5 p-2 mb-4 border border-gray-300 rounded-md text-base"
+                style="display: none;"
+        />
+
+        <!-- Submit Button -->
         <button
                 type="submit"
                 class="block w-3/5 p-3 bg-misc-green text-black rounded-[70px] text-lg font-bold mt-4 text-center hover:bg-green-700"
         >
-            Schülerkonto erstellen
+            Konto erstellen
         </button>
     </form>
-    <div th:if="${error}">
-        <p th:if="${error == 'true'}" style="color: red;">Fehler: Ungültige Registrierungsdaten!</p>
-<!--        <p th:if="${error == 'unauthorized'}" style="color: red;">Bitte melden Sie sich an, um fortzufahren.</p>-->
+
+
+    <!-- Error Message -->
+    <div>
+        <p th:if="${param.usernameExists}" style="color: red; font-weight: bold;">
+            Dieser Nutzername existiert bereits!
+        </p>
+        <p th:if="${param.error}" style="color: red; font-weight: bold;">
+            Fehler: Ungültige Registrierungsdaten!
+        </p>
     </div>
-</div>
+
+    <script>
+        const roleSelect = document.getElementById("roleSelect");
+        const teacherCodeInput = document.getElementById("teacherCodeInput");
+
+        function toggleTeacherCode() {
+            if (roleSelect.value === "TEACHER") {
+                teacherCodeInput.style.display = "block";
+                teacherCodeInput.required = true;
+            } else {
+                teacherCodeInput.style.display = "none";
+                teacherCodeInput.required = false;
+                teacherCodeInput.value = "";
+            }
+        }
+
+        roleSelect.addEventListener("change", toggleTeacherCode);
+
+        toggleTeacherCode();
+    </script>
+
 </body>
 </html>
