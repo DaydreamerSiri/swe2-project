@@ -64,6 +64,12 @@ public class StudentController {
         if (currentUserOpt.isPresent()) {
             User currentUser = currentUserOpt.get();
 
+            boolean alreadyInGroup = currentUser.getGroups().stream().anyMatch(g -> g.getGroupId() == group.getGroupId());
+            if (alreadyInGroup) {
+                model.addAttribute("error", "Du bist bereits in dieser Gruppe.");
+                return "pages/popUpJoinGroup";
+            }
+
             // Gruppe zur Liste des Benutzers hinzufügen
             currentUser.getGroups().add(group);
             group.getParticipants().add(currentUser);
