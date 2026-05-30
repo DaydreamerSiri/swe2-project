@@ -38,12 +38,20 @@ public class StudentController {
     @PostMapping("/joinGroup")
     @Transactional
     public String joinGroup(
-            @RequestParam("groupNumber") int groupNumber,
+            @RequestParam("groupNumber") String groupNumber,
             @RequestParam("groupPassword") String groupPassword,
             HttpSession session,
             Model model
     ) {
-        Group group = groupRepository.findByGroupNumberAndGroupPassword(groupNumber, groupPassword);
+        int groupNumberInt;
+
+        try {
+            groupNumberInt = Integer.parseInt(groupNumber);
+        } catch (NumberFormatException e) {
+            model.addAttribute("error", "Falsche Gruppennummer oder Passwort.");
+            return "pages/popUpJoinGroup";
+}
+        Group group = groupRepository.findByGroupNumberAndGroupPassword(groupNumberInt, groupPassword);
 
         if (group == null) {
             model.addAttribute("error", "Falsche Gruppennummer oder Passwort.");
