@@ -19,23 +19,31 @@ public class UserController {
     }
 
     @PostMapping("/UserRegistrationProcess")
-    public String registrationProcess(String username, String password, HttpSession session) {
 
-        if (username.isBlank() || password.isBlank())  {
-            System.out.println("incorrect data");
-            return "redirect:/?error=true";
+    public String registrationProcess(String username, String password, String role, String teacherCode, HttpSession session) {
+        if (username.isBlank() || password.isBlank()) {
+            return "redirect:/registrationPage?error=true";
         }
 
-        Optional<User> optionalUser = userRepository.findByNameAndPassword(username, password);
-        if (optionalUser.isPresent()) {return "redirect:/?error=true";} //error spezifizieren => User exisitert bereits
+        Optional<User> existingUser = userRepository.findByName(username);
 
-        //User Anlegen => Erstmal nur Schüler?
+        if (existingUser.isPresent()) {
+            return "redirect:/registrationPage?usernameExists=true";
+        }
+
         User newUser = new User();
-        newUser.setName(username); newUser.setPassword(password);
-        newUser.setRole(User.Role.STUDENT);
+        newUser.setName(username);
+        newUser.setPassword(password);
 
+        if ("TEACHER".equals(role)) {
+            if (!"TEACHER2026".equals(teacherCode)) {
+                return "redirect:/registrationPage?error=true";
+            }
+            newUser.setRole(User.Role.TEACHER);
+        } else {
+            newUser.setRole(User.Role.STUDENT);
+        }
         userRepository.save(newUser);
-
         return "redirect:/?success=true";
     }
 

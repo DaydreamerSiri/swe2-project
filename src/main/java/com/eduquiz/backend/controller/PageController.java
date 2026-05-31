@@ -37,7 +37,16 @@ public class PageController {
     }
 
     @GetMapping("/registrationPage")
-    public String registrationPage(@RequestParam(value = "error", required = false) String error, Model model) {
+    public String registrationPage(
+            @RequestParam(value = "error", required = false) String error,
+            @RequestParam(value = "usernameExists", required = false) String usernameExists,
+            Model model) {
+        if (error != null) {
+            model.addAttribute("error", error);
+        }
+        if (usernameExists != null) {
+            model.addAttribute("usernameExists", usernameExists);
+        }
         return "pages/registrationPage";
     }
 
