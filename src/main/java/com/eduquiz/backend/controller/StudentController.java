@@ -38,12 +38,20 @@ public class StudentController {
     @PostMapping("/joinGroup")
     @Transactional
     public String joinGroup(
-            @RequestParam("groupNumber") int groupNumber,
+            @RequestParam("groupNumber") String groupNumber,
             @RequestParam("groupPassword") String groupPassword,
             HttpSession session,
             Model model
     ) {
-        Group group = groupRepository.findByGroupNumberAndGroupPassword(groupNumber, groupPassword);
+        int groupNumberInt;
+
+        try {
+            groupNumberInt = Integer.parseInt(groupNumber);
+        } catch (NumberFormatException e) {
+            model.addAttribute("error", "Falsche Gruppennummer oder Passwort.");
+            return "pages/popUpJoinGroup";
+}
+        Group group = groupRepository.findByGroupNumberAndGroupPassword(groupNumberInt, groupPassword);
 
         if (group == null) {
             model.addAttribute("error", "Falsche Gruppennummer oder Passwort.");
@@ -55,6 +63,12 @@ public class StudentController {
 
         if (currentUserOpt.isPresent()) {
             User currentUser = currentUserOpt.get();
+
+            boolean alreadyInGroup = currentUser.getGroups().stream().anyMatch(g -> g.getGroupId() == group.getGroupId());
+            if (alreadyInGroup) {
+                model.addAttribute("error", "Du bist bereits in dieser Gruppe.");
+                return "pages/popUpJoinGroup";
+            }
 
             // Gruppe zur Liste des Benutzers hinzufügen
             currentUser.getGroups().add(group);
