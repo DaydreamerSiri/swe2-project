@@ -16,7 +16,7 @@ This project contains both **Frontend** and **Backend**
 
 ### Open the H2-Console:
 http://localhost:8080/h2-console/
-JDBC Url: jdbc:h2:mem:eduquizdb
+JDBC Url: jdbc:h2:file:./data/eduquizdb
 Username: admin
 Passwort: admin
 

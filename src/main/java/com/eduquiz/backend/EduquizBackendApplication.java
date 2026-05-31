@@ -10,7 +10,7 @@ public class EduquizBackendApplication {
         SpringApplication.run(EduquizBackendApplication.class, args);
         System.out.println("Open the Application URL manually: http://localhost:8080 ");
         System.out.println("Open the DB Console URL manually: http://localhost:8080/h2-console/");
-        System.out.println("Ensure DB Console login:\n\tJDBC URL: jdbc:h2:mem:eduquizdb\n\tUser Name: admin\n\tPassword: admin");
+        System.out.println("Ensure DB Console login:\n\tJDBC URL: jdbc:h2:file:./data/eduquizdb\n\tUser Name: admin\n\tPassword: admin");
     }
 
 }
