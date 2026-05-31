@@ -41,6 +41,11 @@ public class InitDB implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        // Avoid re-seeding on every restart.
+        if (userRepository.count() > 0 || groupRepository.count() > 0) {
+            return;
+        }
+
         // Groups erstellen
         Group mathGroup = new Group();
         mathGroup.setGroupName("Mathematik-Gruppe");
