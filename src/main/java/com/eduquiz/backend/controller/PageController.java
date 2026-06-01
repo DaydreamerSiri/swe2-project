@@ -150,6 +150,45 @@ public class PageController {
         return "pages/quizPage-T-Play";
     }
 
+    @GetMapping("/edit-user")
+    public String getEditUserPage(
+            @RequestParam(value = "usernameExists", required = false) String usernameExists,
+            @RequestParam(value = "usernameSuccess", required = false) String usernameSuccess,
+            @RequestParam(value = "oldPasswordWrong", required = false) String oldPasswordWrong,
+            @RequestParam(value = "passwordMismatch", required = false) String passwordMismatch,
+            @RequestParam(value = "passwordSuccess", required = false) String passwordSuccess,
+            HttpSession session,
+            Model model) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+        if (usernameExists != null) {
+            model.addAttribute("usernameExists", usernameExists);
+        }
+        if (usernameSuccess != null) {
+            model.addAttribute("usernameSuccess", usernameSuccess);
+        }
+        if (oldPasswordWrong != null) {
+            model.addAttribute("oldPasswordWrong", oldPasswordWrong);
+        }
+        if (passwordMismatch != null) {
+            model.addAttribute("passwordMismatch", passwordMismatch);
+        }
+        if (passwordSuccess != null) {
+            model.addAttribute("passwordSuccess", passwordSuccess);
+        }
+
+        return "pages/editUser";
+    }
+
+    @GetMapping("/user-notes")
+    public String getNotesPage(HttpSession session, Model model) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+        return "pages/notesUser";
+    }
+
 //    @GetMapping("/statisticspage-t")
 //    public String getStatisticsPageForTeachers(HttpSession session, Model model) {
 //        if (!addLoggedInUserToModel(session, model)) {

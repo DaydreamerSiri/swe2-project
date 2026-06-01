@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EduQuiz - Edit User</title>
+    <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+</head>
+<body class="flex flex-col items-center min-h-screen">
+<header class="w-full">
+    <div class="bg-primary-purple py-4 shadow-md m-auto">
+        <h1 class="text-4xl text-black font-bold text-center">
+            EduQuiz
+        </h1>
+    </div>
+</header>
+
+<div class="relative bg-primary-purple w-[42rem] rounded-b-lg p-6 mb-10" style="margin-top: 5rem;">
+    <div
+            class="absolute bg-[#798CA3] text-black font-bold text-lg h-14 rounded-t-lg flex justify-center items-center"
+            style="width: 100%; top: -3.5rem; left: 0">
+        Edit User
+    </div>
+
+    <!-- Username section -->
+    <div class="bg-misc-gray rounded-lg p-5 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <a th:href="${user.role.name() == 'TEACHER'} ? @{/homepage-t} : @{/homepage-s}"
+               class="px-2 py-2 rounded-full shadow bg-primary-lightGray mr-4">
+                <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back"/>
+            </a>
+            <h2 class="text-lg font-bold text-black flex-1">Benutzername ändern</h2>
+        </div>
+
+        <form th:action="@{/updateUsername}" method="post" class="flex flex-col items-center">
+            <input
+                    type="text"
+                    name="username"
+                    placeholder="Neuer Benutzername"
+                    class="w-full p-3 mb-4 border border-gray-300 rounded-md text-base"
+                    required
+            />
+
+            <button
+                    type="submit"
+                    class="block w-3/5 p-3 bg-misc-green text-black rounded-[70px] text-base font-bold text-center hover:bg-green-700">
+                Benutzernamen speichern
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <p th:if="${usernameExists}" class="text-red-600 font-bold">
+                Dieser Nutzername existiert bereits!
+            </p>
+            <p th:if="${usernameSuccess}" class="text-green-600 font-bold">
+                Benutzername wurde geändert!
+            </p>
+        </div>
+    </div>
+
+    <!-- Password section -->
+    <div class="bg-misc-gray rounded-lg p-5">
+        <h2 class="text-lg font-bold text-black mb-4">Passwort ändern</h2>
+
+        <form th:action="@{/updatePassword}" method="post" class="flex flex-col items-center">
+            <input
+                    type="password"
+                    name="oldPassword"
+                    placeholder="Altes Passwort"
+                    class="w-full p-3 mb-4 border border-gray-300 rounded-md text-base"
+                    required
+            />
+
+            <input
+                    type="password"
+                    name="newPassword"
+                    placeholder="Neues Passwort"
+                    class="w-full p-3 mb-4 border border-gray-300 rounded-md text-base"
+                    required
+            />
+
+            <input
+                    type="password"
+                    name="repeatPassword"
+                    placeholder="Neues Passwort wiederholen"
+                    class="w-full p-3 mb-4 border border-gray-300 rounded-md text-base"
+                    required
+            />
+
+            <button
+                    type="submit"
+                    class="block w-3/5 p-3 bg-misc-green text-black rounded-[70px] text-base font-bold text-center hover:bg-green-700">
+                Passwort speichern
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <p th:if="${oldPasswordWrong}" class="text-red-600 font-bold">
+                Das alte Passwort ist falsch!
+            </p>
+            <p th:if="${passwordMismatch}" class="text-red-600 font-bold">
+                Passwörter stimmen nicht überein!
+            </p>
+            <p th:if="${passwordSuccess}" class="text-green-600 font-bold">
+                Passwort wurde erfolgreich geändert!
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

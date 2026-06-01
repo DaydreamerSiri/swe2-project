@@ -47,4 +47,93 @@ public class UserController {
         return "redirect:/?success=true";
     }
 
+    @PostMapping("/updateUsername")
+    public String updateUsername(String username, HttpSession session) {
+        User loggedInUser = (User) session.getAttribute("loggedInUser");
+
+        if (loggedInUser == null) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        if (username.isBlank()) {
+            return "redirect:/edit-user";
+        }
+
+        Optional<User> existingUser = userRepository.findByName(username);
+
+        if (existingUser.isPresent() && existingUser.get().getUserId() != loggedInUser.getUserId()) {
+            return "redirect:/edit-user?usernameExists=true";
+        }
+
+        Optional<User> currentUserOpt = userRepository.findById(loggedInUser.getUserId());
+
+        if (currentUserOpt.isEmpty()) {
+            return "redirect:/edit-user";
+        }
+
+        User currentUser = currentUserOpt.get();
+        currentUser.setName(username);
+
+        userRepository.save(currentUser);
+        session.setAttribute("loggedInUser", currentUser);
+
+        return "redirect:/edit-user?usernameSuccess=true";
+    }
+
+    @PostMapping("/updatePassword")
+    public String updatePassword(String oldPassword, String newPassword, String repeatPassword, HttpSession session) {
+        User loggedInUser = (User) session.getAttribute("loggedInUser");
+
+        if (loggedInUser == null) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        if (oldPassword.isBlank() || newPassword.isBlank() || repeatPassword.isBlank()) {
+            return "redirect:/edit-user";
+        }
+
+        Optional<User> currentUserOpt = userRepository.findById(loggedInUser.getUserId());
+
+        if (currentUserOpt.isEmpty()) {
+            return "redirect:/edit-user";
+        }
+
+        User currentUser = currentUserOpt.get();
+
+        if (!currentUser.getPassword().equals(oldPassword)) {
+            return "redirect:/edit-user?oldPasswordWrong=true";
+        }
+        if (!newPassword.equals(repeatPassword)) {
+            return "redirect:/edit-user?passwordMismatch=true";
+        }
+
+        currentUser.setPassword(newPassword);
+        userRepository.save(currentUser);
+        session.setAttribute("loggedInUser", currentUser);
+
+        return "redirect:/edit-user?passwordSuccess=true";
+    }
+
+    @PostMapping("/updateNotes")
+    public String updateNotes(String notes, HttpSession session) {
+        User loggedInUser = (User) session.getAttribute("loggedInUser");
+
+        if (loggedInUser == null) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        Optional<User> currentUserOpt = userRepository.findById(loggedInUser.getUserId());
+
+        if (currentUserOpt.isEmpty()) {
+            return "redirect:/user-notes";
+        }
+
+        User currentUser = currentUserOpt.get();
+        currentUser.setNotes(notes);
+
+        userRepository.save(currentUser);
+        session.setAttribute("loggedInUser", currentUser);
+
+        return "redirect:/user-notes?success=true";
+    }
 }

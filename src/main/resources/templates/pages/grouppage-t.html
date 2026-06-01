@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,10 +16,6 @@
             <div class="absolute left-4 flex items-center gap-4">
                 <button class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg" th:text="${user.role}">
                 </button>
-                <a th:href="@{/logout}"
-                   class="p-2 bg-misc-green text-black rounded-full text-sm text-center hover:bg-green-700">
-                    Ausloggen
-                </a>
             </div>
 
             <!-- Center Section -->
@@ -29,8 +25,7 @@
 
             <!-- Right Section -->
             <div>
-                <button class="bg-white text-black px-4 py-2 rounded-full shadow hover:shadow-lg" th:text="${user.name}">
-                </button>
+                <div th:replace="fragments/userDropdown :: userDropdown"></div>
             </div>
         </div>
     </div>

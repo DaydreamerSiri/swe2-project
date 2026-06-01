@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>EduQuiz - Notizen</title>
+    <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+</head>
+
+<!-- EduQuiz Header -->
+<body class="flex flex-col items-center min-h-screen">
+<header class="w-full">
+    <div class="relative bg-primary-purple p-4 shadow-md m-auto">
+        <!-- Zurück-Button -->
+        <a th:href="${user.role.name() == 'TEACHER'} ? @{/homepage-t} : @{/homepage-s}"
+           class="absolute left-4 top-1/2 -translate-y-1/2 px-2 py-2 rounded-full shadow bg-primary-lightGray">
+            <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back"/>
+        </a>
+
+        <!-- Header -->
+        <h1 class="text-4xl text-black font-bold text-center">
+            EduQuiz
+        </h1>
+    </div>
+</header>
+
+<!-- Notizen-Window Header -->
+<div class="relative bg-primary-purple rounded-b-lg p-4"
+     style="width: 40%; margin-top: 5rem;">
+    <div
+            class="absolute bg-[#798CA3] text-black font-bold text-lg h-14 rounded-t-lg flex justify-center items-center"
+            style="width: 100%; top: -3.5rem; left: 0">
+        Notizen
+    </div>
+
+    <!-- äußere Box -->
+    <div class="flex justify-between items-center mb-4"></div>
+
+    <!-- innere Box -->
+    <div class="bg-misc-gray rounded-lg p-5 mb-6">
+        <form th:action="@{/updateNotes}" method="post" class="flex flex-col items-center">
+            <!-- Textfeld -->
+            <textarea
+                    name="notes"
+                    placeholder="Notizen hinzufügen..."
+                    class="w-full p-3 mb-4 border border-gray-300 rounded-md text-base resize-none overflow-hidden"
+                    rows="10"
+                    th:text="${user.notes}"
+                    required
+            ></textarea>
+
+            <!-- Notiz_speichern-Button -->
+            <button
+                    type="submit"
+                    class="block w-3/5 p-3 bg-misc-green text-black rounded-[70px] text-base font-bold text-center hover:bg-green-700">
+                Notiz speichern
+            </button>
+        </form>
+        <div class="text-center mt-4">
+            <p th:if="${param.success}" class="text-green-600 font-bold">
+                Notiz wurde gespeichert!
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>
