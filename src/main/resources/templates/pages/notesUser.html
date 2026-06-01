@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>EduQuiz - Notizen</title>
+    <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+</head>
+
+<!-- EduQuiz Header -->
+<body class="flex flex-col items-center min-h-screen">
+<header class="w-full">
+    <div class="relative bg-primary-purple p-4 shadow-md m-auto">
+        <!-- Zurück-Button -->
+        <a th:href="${user.role.name() == 'TEACHER'} ? @{/homepage-t} : @{/homepage-s}"
+           class="absolute left-4 top-1/2 -translate-y-1/2 px-2 py-2 rounded-full shadow bg-primary-lightGray">
+            <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back"/>
+        </a>
+
+        <!-- Header -->
+        <h1 class="text-4xl text-black font-bold text-center">
+            EduQuiz
+        </h1>
+    </div>
+</header>
+
+<!-- Notizen-Window Header -->
+<div class="relative bg-primary-purple rounded-b-lg p-4"
+     style="width: 40%; margin-top: 5rem; margin-right: 50rem">
+    <div
+            class="absolute bg-[#798CA3] text-black font-bold text-lg h-14 rounded-t-lg flex justify-center items-center"
+            style="width: 100%; top: -3.5rem; left: 0">
+        Notizen
+    </div>
+
+    <!-- äußere Box -->
+    <div class="flex justify-between items-center mb-4"></div>
+
+    <!-- innere Box -->
+    <div class="bg-misc-gray rounded-lg p-5 mb-6">
+        <form class="flex flex-col items-center">
+            <!-- Textfeld -->
+            <textarea
+                    placeholder="Notizen hinzufügen..."
+                    class="w-full p-3 mb-4 border border-gray-300 rounded-md text-base resize-none overflow-hidden"
+                    rows="1"
+                    onkeydown="if(event.shiftKey && event.key==='Enter'){
+                        event.preventDefault(); this.value+='\n'; this.style.height='auto'; this.style.height=this.scrollHeight+'px';}"
+                    required
+            ></textarea>
+
+            <!-- Notiz_speichern-Button -->
+            <button
+                    onclick="saveNotes()"
+                    class="block w-3/5 p-3 bg-misc-green text-black rounded-[70px] text-base font-bold text-center hover:bg-green-700">
+                Notiz speichern
+            </button>
+        </form>
+    </div>
+</div>
+<!--<textarea id="notesInput" placeholder="Notizen schreiben..."></textarea>-->
+<!--<button onclick="saveNotes()">Speichern</button>-->
+
+<ul id="notesList"></ul>
+
+<!-- Skript zum Speichern der Notizen -->
+<script>
+    function saveNotes() {
+        const text = document.getElementById("notesInput").value;
+        const list = document.createElement("list");
+        if (!text) return;
+        list.textContent = text;
+        document.getElementById("notesList").appendChild(list);
+        document.getElementById("notesInput").value = "";
+    }
+</script>
+
+</body>
+</html>

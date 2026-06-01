@@ -180,6 +180,15 @@ public class PageController {
 
         return "pages/editUser";
     }
+
+    @GetMapping("/user-notes")
+    public String getNotesPage(HttpSession session, Model model) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+        return "pages/notesUser";
+    }
+
 //    @GetMapping("/statisticspage-t")
 //    public String getStatisticsPageForTeachers(HttpSession session, Model model) {
 //        if (!addLoggedInUserToModel(session, model)) {
