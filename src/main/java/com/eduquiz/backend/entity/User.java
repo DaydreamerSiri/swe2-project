@@ -22,6 +22,9 @@ public class User {
 
     private String password;
 
+    @Column(length = 5000)
+    private String notes;
+
     @Enumerated(EnumType.STRING)
     private Role role;
 
