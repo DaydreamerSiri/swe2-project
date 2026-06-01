@@ -41,6 +41,7 @@
         <form class="flex flex-col items-center">
             <!-- Textfeld -->
             <textarea
+                    id="notesInput"
                     placeholder="Notizen hinzufügen..."
                     class="w-full p-3 mb-4 border border-gray-300 rounded-md text-base resize-none overflow-hidden"
                     rows="1"
@@ -51,6 +52,7 @@
 
             <!-- Notiz_speichern-Button -->
             <button
+                    type="button"
                     onclick="saveNotes()"
                     class="block w-3/5 p-3 bg-misc-green text-black rounded-[70px] text-base font-bold text-center hover:bg-green-700">
                 Notiz speichern
@@ -58,19 +60,24 @@
         </form>
     </div>
 </div>
-<!--<textarea id="notesInput" placeholder="Notizen schreiben..."></textarea>-->
-<!--<button onclick="saveNotes()">Speichern</button>-->
 
-<ul id="notesList"></ul>
+<!-- neuer Container aus abgespeicherter Notiz -->
+<div id="notesContainer" class="flex flex-wrap gap-4"
+     style="position: absolute; top: 5rem; left: calc(40% + 2rem); width: 55%;">
+</div>
 
 <!-- Skript zum Speichern der Notizen -->
 <script>
     function saveNotes() {
         const text = document.getElementById("notesInput").value;
-        const list = document.createElement("list");
         if (!text) return;
-        list.textContent = text;
-        document.getElementById("notesList").appendChild(list);
+        const outer = document.createElement("div");
+        outer.className = "relative bg-primary-purple rounded-lg p-4";
+        const inner = document.createElement("div");
+        inner.className = "bg-white rounded-lg p-4 whitespace-pre-wrap";
+        inner.textContent = text;
+        outer.appendChild(inner);
+        document.getElementById("notesContainer").appendChild(outer);
         document.getElementById("notesInput").value = "";
     }
 </script>
