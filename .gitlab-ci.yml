@@ -10,9 +10,15 @@ cache:
     - .m2/repository
 
 stages:
+  - lint
   - build
   - test
   - package
+
+lint:
+  stage: lint
+  script:
+    - mvn $MAVEN_CLI_OPTS checkstyle:check
 
 compile:
   stage: build
