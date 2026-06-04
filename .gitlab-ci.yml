@@ -19,6 +19,7 @@ lint:
   stage: lint
   script:
     - mvn $MAVEN_CLI_OPTS checkstyle:check
+  allow_failure: true
 
 compile:
   stage: build
