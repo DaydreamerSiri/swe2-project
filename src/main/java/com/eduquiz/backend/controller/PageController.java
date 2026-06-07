@@ -1,14 +1,23 @@
 package com.eduquiz.backend.controller;
 
+import com.eduquiz.backend.entity.Quiz;
 import com.eduquiz.backend.entity.User;
+import com.eduquiz.backend.repository.QuizRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class PageController {
+
+    private final QuizRepository quizRepository;
+
+    public PageController(QuizRepository quizRepository) {
+        this.quizRepository = quizRepository;
+    }
 
     @GetMapping("/")
     public String index(@RequestParam(required = false) String success,
@@ -134,11 +143,18 @@ public class PageController {
         return "pages/grouppage-t";
     }
 
-    @GetMapping("/quizpage-t-edit")
-    public String getQuizPageEditForTeachers(HttpSession session, Model model) {
+    @GetMapping("/quizpage-t-edit/{quizId}")
+    public String getQuizPageEditForTeachers(
+            @PathVariable("quizId") Integer quizId,
+            HttpSession session,
+            Model model
+    ) {
         if (!addLoggedInUserToModel(session, model)) {
             return "redirect:/?error=unauthorized";
         }
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new IllegalArgumentException("Test nicht gefunden"));
+        model.addAttribute("quiz", quiz);
         return "pages/quizPage-T-Edit";
     }
 
