@@ -92,10 +92,11 @@ public class QuizPlayController {
             model.addAttribute("error", "Benutzer nicht angemeldet.");
             return "redirect:/?error=unauthorized";
         }
-        Group group = groupRepository.findById(quizId).orElseThrow(() -> new IllegalArgumentException("Gruppe nicht gefunden"));
+
         Optional<Quiz> quizOptional = quizRepository.findById(quizId);
         if (quizOptional.isPresent()) {
             Quiz quiz = quizOptional.get();
+            Group group = quiz.getGroup();
             PostQuizStatistic poststat = new PostQuizStatistic();
             poststat.setGroupStatistic(groupStatisticRepository.findByGroup_GroupId(group.getGroupId()));
             postQuizStatisticRepository.save(poststat);
@@ -117,9 +118,9 @@ public class QuizPlayController {
             model.addAttribute("user", loggedInUser);
             model.addAttribute("group", group);
             if (loggedInUser.getRole() == User.Role.TEACHER) {
-                return "redirect:/grouppage-t/{quizId}"; // Weiterleitung für Lehrer
+                return "redirect:/grouppage-t/" + group.getGroupId(); // Weiterleitung für Lehrer
             } else {
-                return "redirect:/grouppage-s/{quizId}"; // Weiterleitung für Studenten
+                return "redirect:/grouppage-s/" + group.getGroupId(); // Weiterleitung für Studenten
             } // Page showing the quiz results (update as necessary)
         } else {
             model.addAttribute("error", "Quiz not found");
