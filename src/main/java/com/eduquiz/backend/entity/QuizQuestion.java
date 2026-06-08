@@ -18,10 +18,18 @@ public class QuizQuestion {
 
     private String questionText;
 
+    @Enumerated(EnumType.STRING)
+    private QuestionType questionType;
+
     @OneToMany(mappedBy = "quizQuestion", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<QuizAnswer> quizAnswers;
 
     @ManyToOne
     @JoinColumn(name = "quiz_id", nullable = false, foreignKey = @ForeignKey(name = "fk_quiz_question_quiz"))
     private Quiz quiz;
+
+    public enum QuestionType {
+        SINGLE_CHOICE,
+        MULTIPLE_CHOICE
+    }
 }

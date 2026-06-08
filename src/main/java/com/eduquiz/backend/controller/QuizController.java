@@ -1,5 +1,6 @@
 package com.eduquiz.backend.controller;
 
+import java.util.List;
 import com.eduquiz.backend.entity.Quiz;
 import com.eduquiz.backend.repository.QuizRepository;
 import org.springframework.stereotype.Controller;
@@ -80,37 +81,49 @@ public class QuizController {
     public String createQuizQuestion(
             @RequestParam("quizId") Integer quizId,
             @RequestParam("questionText") String questionText,
+            @RequestParam("questionType") String questionType,
             @RequestParam("answer1") String answer1,
             @RequestParam("answer2") String answer2,
             @RequestParam("answer3") String answer3,
             @RequestParam("answer4") String answer4,
-            @RequestParam("correctAnswer") Integer correctAnswer
+            @RequestParam(value = "correctAnswers") List<Integer> correctAnswers
     ) {
         Quiz quiz = quizRepository.findById(quizId)
                 .orElseThrow(() -> new IllegalArgumentException("Ungültige Quiz-ID"));
 
+        QuizQuestion.QuestionType type = QuizQuestion.QuestionType.valueOf(questionType);
+
+        if (type == QuizQuestion.QuestionType.SINGLE_CHOICE && correctAnswers.size() != 1) {
+            throw new IllegalArgumentException("Bei Single Choice muss genau eine richtige Antwort gewählt werden.");
+        }
+
+        if (type == QuizQuestion.QuestionType.MULTIPLE_CHOICE && correctAnswers.isEmpty()) {
+            throw new IllegalArgumentException("Bei Multiple Choice muss mindestens eine richtige Antwort gewählt werden.");
+        }
+
         QuizQuestion quizQuestion = new QuizQuestion();
         quizQuestion.setQuestionText(questionText);
+        quizQuestion.setQuestionType(type);
         quizQuestion.setQuiz(quiz);
 
         QuizAnswer quizAnswer1 = new QuizAnswer();
         quizAnswer1.setAnswerText(answer1);
-        quizAnswer1.setCorrect(correctAnswer == 1);
+        quizAnswer1.setCorrect(correctAnswers.contains(1));
         quizAnswer1.setQuizQuestion(quizQuestion);
 
         QuizAnswer quizAnswer2 = new QuizAnswer();
         quizAnswer2.setAnswerText(answer2);
-        quizAnswer2.setCorrect(correctAnswer == 2);
+        quizAnswer2.setCorrect(correctAnswers.contains(2));
         quizAnswer2.setQuizQuestion(quizQuestion);
 
         QuizAnswer quizAnswer3 = new QuizAnswer();
         quizAnswer3.setAnswerText(answer3);
-        quizAnswer3.setCorrect(correctAnswer == 3);
+        quizAnswer3.setCorrect(correctAnswers.contains(3));
         quizAnswer3.setQuizQuestion(quizQuestion);
 
         QuizAnswer quizAnswer4 = new QuizAnswer();
         quizAnswer4.setAnswerText(answer4);
-        quizAnswer4.setCorrect(correctAnswer == 4);
+        quizAnswer4.setCorrect(correctAnswers.contains(4));
         quizAnswer4.setQuizQuestion(quizQuestion);
 
         quizQuestion.setQuizAnswers(new java.util.ArrayList<>(

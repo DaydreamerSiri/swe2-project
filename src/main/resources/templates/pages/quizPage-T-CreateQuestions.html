@@ -108,13 +108,35 @@
             </div>
 
             <div>
-                <label class="font-bold block mb-2">Richtige Antwort</label>
-                <select name="correctAnswer" class="w-full p-3 rounded-lg border border-gray-300" required>
-                    <option value="1">Antwort 1</option>
-                    <option value="2">Antwort 2</option>
-                    <option value="3">Antwort 3</option>
-                    <option value="4">Antwort 4</option>
+                <label class="font-bold block mb-2">Fragetyp</label>
+                <select id="questionTypeSelect" name="questionType" class="w-full p-3 rounded-lg border border-gray-300" required>
+                    <option value="SINGLE_CHOICE">Single Choice</option>
+                    <option value="MULTIPLE_CHOICE">Multiple Choice</option>
                 </select>
+            </div>
+
+            <div>
+                <label class="font-bold block mb-2">Korrekte Antwort/en auswählen</label>
+
+                <div class="flex items-center gap-3 mb-2">
+                    <input class="correct-answer-input" type="radio" name="correctAnswers" value="1">
+                    <span>Antwort 1 ist korrekt</span>
+                </div>
+
+                <div class="flex items-center gap-3 mb-2">
+                    <input class="correct-answer-input" type="radio" name="correctAnswers" value="2">
+                    <span>Antwort 2 ist korrekt</span>
+                </div>
+
+                <div class="flex items-center gap-3 mb-2">
+                    <input class="correct-answer-input" type="radio" name="correctAnswers" value="3">
+                    <span>Antwort 3 ist korrekt</span>
+                </div>
+
+                <div class="flex items-center gap-3 mb-2">
+                    <input class="correct-answer-input" type="radio" name="correctAnswers" value="4">
+                    <span>Antwort 4 ist korrekt</span>
+                </div>
             </div>
 
             <div class="flex justify-center mt-4">
@@ -134,5 +156,29 @@
         </a>
     </div>
 </main>
+<script>
+    const questionTypeSelect = document.getElementById("questionTypeSelect");
+    const correctAnswerInputs = document.querySelectorAll(".correct-answer-input");
+
+    function updateCorrectAnswerInputType() {
+        const selectedType = questionTypeSelect.value;
+
+        correctAnswerInputs.forEach(input => {
+            input.checked = false;
+
+            if (selectedType === "SINGLE_CHOICE") {
+                input.type = "radio";
+                input.name = "correctAnswers";
+            } else {
+                input.type = "checkbox";
+                input.name = "correctAnswers";
+            }
+        });
+    }
+
+    questionTypeSelect.addEventListener("change", updateCorrectAnswerInputType);
+
+    updateCorrectAnswerInputType();
+</script>
 </body>
 </html>

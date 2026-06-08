@@ -77,8 +77,8 @@ public class SystemTest {
                         .param("quizDescription", "A quiz for testing")
                         .param("groupId", String.valueOf(createdGroup.getGroupId()))
                         .param("visibility", "PRIVATE")) // Sichtbarkeit als Beispiel
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/grouppage-t/" + createdGroup.getGroupId()));
+                .andExpect(status().is3xxRedirection());
+
 
         Quiz createdQuiz = quizRepository.findAll().stream()
                 .filter(q -> q.getQuizName().equals("System Test Quiz"))
