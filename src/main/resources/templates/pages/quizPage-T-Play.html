@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -52,12 +52,12 @@
         </div>
 
         <!-- Questions and Answers Section -->
-        <div th:each="question : ${quiz.quizQuestions}"
+        <div th:each="question, questionStat : ${quiz.quizQuestions}"
              class="bg-[#D5D5D5] mx-44 mt-20 pb-4 rounded-[70px] border-black border-[3px]">
             <!-- Question Block -->
             <div class="flex items-center mt-6 ml-12 mb-10 space-x-10">
                 <h3 class="text-[30px] text-center font-bold"
-                    th:text="'Frage ' + ${question.quizQuestionId} + ': ' + ${question.questionText}">
+                    th:text="'Frage ' + ${questionStat.count} + ' von ' + ${questionStat.size} + ': ' + ${question.questionText}">
                 </h3>
             </div>
 
