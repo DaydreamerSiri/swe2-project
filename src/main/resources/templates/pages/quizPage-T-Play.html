@@ -67,7 +67,7 @@
                     Wähle genau eine Antwort
                 </p>
 
-                <p th:if="${question.questionType == null or question.questionType.name() == 'MULTIPLE_CHOICE'}" class="font-bold text-sm mb-4">
+                <p th:if="${question.questionType != null and question.questionType.name() == 'MULTIPLE_CHOICE'}" class="font-bold text-sm mb-4">
                     Mehrere Antworten sind möglich
                 </p>
 
@@ -85,7 +85,7 @@
                             </label>
                         </div>
 
-                        <div th:if="${question.questionType == null or question.questionType.name() == 'MULTIPLE_CHOICE'}">
+                        <div th:if="${question.questionType != null and question.questionType.name() == 'MULTIPLE_CHOICE'}">
                             <label>
                                 <input type="checkbox"
                                        th:name="${question.quizQuestionId}"
