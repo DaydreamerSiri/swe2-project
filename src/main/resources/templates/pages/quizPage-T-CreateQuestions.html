@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduQuiz - Fragen erstellen</title>
+    <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+</head>
+
+<body>
+<header>
+    <div class="bg-primary-purple py-4 shadow-md">
+        <div class="container mx-auto flex items-center justify-between px-4 relative">
+            <!-- Left Section -->
+            <div class="absolute left-4 flex items-center gap-4">
+                <button
+                        class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg"
+                        th:text="${user.role}">
+                </button>
+            </div>
+
+            <!-- Center Section -->
+            <h1 class="text-4xl font-bold text-black mx-auto text-center">
+                EduQuiz
+            </h1>
+
+            <!-- Right Section -->
+            <div>
+                <div th:replace="fragments/userDropdown :: userDropdown"></div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container mt-20 mx-auto bg-primary-steelblue rounded-[35px] pb-20">
+    <div class="flex items-center justify-between px-10 pt-8">
+        <a th:href="@{/grouppage-t/{groupId}(groupId=${quiz.group.groupId})}"
+           class="text-4xl bg-[#D5D5D5] text-black px-8 py-2 rounded-full shadow hover:shadow-lg mr-5">
+            <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back" />
+        </a>
+
+        <div class="bg-[#D5D5D5] px-6 py-4 rounded-full shadow-lg mr-16 mb-2 w-full">
+            <h2 class="text-4xl justify-center font-bold text-center" th:text="${quiz.quizName}">
+                Test Name
+            </h2>
+        </div>
+    </div>
+
+    <div class="relative bg-misc-gray text-black px-6 py-4 rounded-[35px] shadow-md ml-10 mr-10 mt-5 mb-8">
+        <p th:text="${quiz.quizDescription}">Quiz Beschreibung</p>
+    </div>
+
+    <!-- Formular zum Erstellen einer neuen Quizfrage -->
+    <div class="bg-misc-gray text-black px-6 py-6 rounded-[35px] shadow-md ml-10 mr-10 mt-5 mb-8">
+        <h3 class="text-2xl font-bold mb-6">Neue Frage hinzufügen</h3>
+
+        <form th:action="@{/quiz/question/create}" method="post" class="flex flex-col gap-4">
+            <input type="hidden" name="quizId" th:value="${quiz.quizId}" />
+
+            <div>
+                <label class="font-bold block mb-2">Fragetext</label>
+                <input
+                        type="text"
+                        name="questionText"
+                        placeholder="Frage eingeben"
+                        class="w-full p-3 rounded-lg border border-gray-300"
+                        required>
+            </div>
+
+            <div>
+                <label class="font-bold block mb-2">Antwort 1</label>
+                <input
+                        type="text"
+                        name="answer1"
+                        placeholder="Antwort 1"
+                        class="w-full p-3 rounded-lg border border-gray-300"
+                        required>
+            </div>
+
+            <div>
+                <label class="font-bold block mb-2">Antwort 2</label>
+                <input
+                        type="text"
+                        name="answer2"
+                        placeholder="Antwort 2"
+                        class="w-full p-3 rounded-lg border border-gray-300"
+                        required>
+            </div>
+
+            <div>
+                <label class="font-bold block mb-2">Antwort 3</label>
+                <input
+                        type="text"
+                        name="answer3"
+                        placeholder="Antwort 3"
+                        class="w-full p-3 rounded-lg border border-gray-300"
+                        required>
+            </div>
+
+            <div>
+                <label class="font-bold block mb-2">Antwort 4</label>
+                <input
+                        type="text"
+                        name="answer4"
+                        placeholder="Antwort 4"
+                        class="w-full p-3 rounded-lg border border-gray-300"
+                        required>
+            </div>
+
+            <div>
+                <label class="font-bold block mb-2">Richtige Antwort</label>
+                <select name="correctAnswer" class="w-full p-3 rounded-lg border border-gray-300" required>
+                    <option value="1">Antwort 1</option>
+                    <option value="2">Antwort 2</option>
+                    <option value="3">Antwort 3</option>
+                    <option value="4">Antwort 4</option>
+                </select>
+            </div>
+
+            <div class="flex justify-center mt-4">
+                <button
+                        type="submit"
+                        class="bg-misc-green text-black font-bold px-6 py-3 rounded-[70px] hover:bg-green-700">
+                    Frage speichern
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="flex justify-center mt-10">
+        <a th:href="@{/grouppage-t/{groupId}(groupId=${quiz.group.groupId})}"
+           class="bg-primary-white text-black font-bold px-6 py-3 rounded-lg shadow-lg hover:shadow-xl">
+            Quiz abschließen
+        </a>
+    </div>
+</main>
+</body>
+</html>

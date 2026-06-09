@@ -204,6 +204,22 @@ public class PageController {
         }
         return "pages/notesUser";
     }
+    @GetMapping("/quizpage-t-create-questions/{quizId}")
+    public String getQuizPageCreateQuestionsForTeachers(
+            @PathVariable("quizId") Integer quizId,
+            HttpSession session,
+            Model model
+    ) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new IllegalArgumentException("Test nicht gefunden"));
+
+        model.addAttribute("quiz", quiz);
+        return "pages/quizPage-T-CreateQuestions";
+    }
 
 //    @GetMapping("/statisticspage-t")
 //    public String getStatisticsPageForTeachers(HttpSession session, Model model) {

@@ -9,16 +9,21 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.eduquiz.backend.entity.Group;
 import com.eduquiz.backend.repository.GroupRepository;
+import com.eduquiz.backend.entity.QuizQuestion;
+import com.eduquiz.backend.entity.QuizAnswer;
+import com.eduquiz.backend.repository.QuizQuestionRepository;
 
 @Controller
 public class QuizController {
 
     private final QuizRepository quizRepository;
     private final GroupRepository groupRepository;
+    private final QuizQuestionRepository quizQuestionRepository;
 
-    public QuizController(QuizRepository quizRepository, GroupRepository groupRepository) {
+    public QuizController(QuizRepository quizRepository, GroupRepository groupRepository, QuizQuestionRepository quizQuestionRepository) {
         this.quizRepository = quizRepository;
         this.groupRepository = groupRepository;
+        this.quizQuestionRepository = quizQuestionRepository;
     }
 
     /**
@@ -51,7 +56,7 @@ public class QuizController {
         quizRepository.save(quiz);
 
         // Redirect back to the group page
-        return "redirect:/grouppage-t/" + groupId;
+        return "redirect:/quizpage-t-create-questions/" + quiz.getQuizId();
     }
 
     /**
@@ -70,5 +75,50 @@ public class QuizController {
     public String showCreateQuizPage(@RequestParam("groupId") Integer groupId, Model model) {
         model.addAttribute("groupId", groupId); // Pass groupId to the form
         return "pages/createQuizPopup";
+    }
+    @PostMapping("/quiz/question/create")
+    public String createQuizQuestion(
+            @RequestParam("quizId") Integer quizId,
+            @RequestParam("questionText") String questionText,
+            @RequestParam("answer1") String answer1,
+            @RequestParam("answer2") String answer2,
+            @RequestParam("answer3") String answer3,
+            @RequestParam("answer4") String answer4,
+            @RequestParam("correctAnswer") Integer correctAnswer
+    ) {
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new IllegalArgumentException("Ungültige Quiz-ID"));
+
+        QuizQuestion quizQuestion = new QuizQuestion();
+        quizQuestion.setQuestionText(questionText);
+        quizQuestion.setQuiz(quiz);
+
+        QuizAnswer quizAnswer1 = new QuizAnswer();
+        quizAnswer1.setAnswerText(answer1);
+        quizAnswer1.setCorrect(correctAnswer == 1);
+        quizAnswer1.setQuizQuestion(quizQuestion);
+
+        QuizAnswer quizAnswer2 = new QuizAnswer();
+        quizAnswer2.setAnswerText(answer2);
+        quizAnswer2.setCorrect(correctAnswer == 2);
+        quizAnswer2.setQuizQuestion(quizQuestion);
+
+        QuizAnswer quizAnswer3 = new QuizAnswer();
+        quizAnswer3.setAnswerText(answer3);
+        quizAnswer3.setCorrect(correctAnswer == 3);
+        quizAnswer3.setQuizQuestion(quizQuestion);
+
+        QuizAnswer quizAnswer4 = new QuizAnswer();
+        quizAnswer4.setAnswerText(answer4);
+        quizAnswer4.setCorrect(correctAnswer == 4);
+        quizAnswer4.setQuizQuestion(quizQuestion);
+
+        quizQuestion.setQuizAnswers(new java.util.ArrayList<>(
+                java.util.List.of(quizAnswer1, quizAnswer2, quizAnswer3, quizAnswer4)
+        ));
+
+        quizQuestionRepository.save(quizQuestion);
+
+        return "redirect:/quizpage-t-create-questions/" + quizId;
     }
 }
