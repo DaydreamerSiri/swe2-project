@@ -79,6 +79,7 @@ public class SystemTest {
                         .param("visibility", "PRIVATE")) // Sichtbarkeit als Beispiel
                 .andExpect(status().is3xxRedirection());
 
+
         Quiz createdQuiz = quizRepository.findAll().stream()
                 .filter(q -> q.getQuizName().equals("System Test Quiz"))
                 .findFirst()

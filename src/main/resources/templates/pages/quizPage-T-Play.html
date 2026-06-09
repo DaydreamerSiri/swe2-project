@@ -63,13 +63,37 @@
 
             <!-- Answers Block -->
             <div class="m-10">
+                <p th:if="${question.questionType == null or question.questionType.name() == 'SINGLE_CHOICE'}" class="font-bold text-sm mb-4">
+                    Wähle genau eine Antwort
+                </p>
+
+                <p th:if="${question.questionType != null and question.questionType.name() == 'MULTIPLE_CHOICE'}" class="font-bold text-sm mb-4">
+                    Mehrere Antworten sind möglich
+                </p>
+
                 <div class="grid grid-cols-2 gap-4">
                     <div th:each="answer : ${question.quizAnswers}"
                          class="bg-[#A9A9A9] flex items-center justify-between px-10 py-5 pl-5 rounded-[70px] hover:shadow-lg mb-3">
-                        <label>
-                            <input type="radio" th:name="${question.quizQuestionId}" th:value="${answer.quizAnswerId}" required />
-                            <span th:text="${answer.answerText}">Antwort Placeholder</span>
-                        </label>
+
+                        <div th:if="${question.questionType == null or question.questionType.name() == 'SINGLE_CHOICE'}">
+                            <label>
+                                <input type="radio"
+                                       th:name="${question.quizQuestionId}"
+                                       th:value="${answer.quizAnswerId}"
+                                       required />
+                                <span th:text="${answer.answerText}">Antwort Placeholder</span>
+                            </label>
+                        </div>
+
+                        <div th:if="${question.questionType != null and question.questionType.name() == 'MULTIPLE_CHOICE'}">
+                            <label>
+                                <input type="checkbox"
+                                       th:name="${question.quizQuestionId}"
+                                       th:value="${answer.quizAnswerId}" />
+                                <span th:text="${answer.answerText}">Antwort Placeholder</span>
+                            </label>
+                        </div>
+
                     </div>
                 </div>
             </div>

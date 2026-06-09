@@ -8,9 +8,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
 import java.util.Optional;
-
+import org.springframework.util.MultiValueMap;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 @Controller
 @RequestMapping("/quizplay")
 public class QuizPlayController {
@@ -83,7 +85,7 @@ public class QuizPlayController {
     @Transactional
     public String submitQuiz(
             @PathVariable("quizId") int quizId,
-            @RequestParam Map<String, String> answers, // Adjust this based on how answers are submitted
+            @RequestParam MultiValueMap<String, String> answers, // Adjust this based on how answers are submitted
             HttpSession session,
             Model model
     ) {
@@ -134,21 +136,22 @@ public class QuizPlayController {
      * @param answers The user's answers.
      * @return The score achieved by the user.
      */
-    private int calculateScoreAndSetAnswers(Quiz quiz, Map<String, String> answers) {
+    private int calculateScoreAndSetAnswers(Quiz quiz, MultiValueMap<String, String> answers) {
         int score = 0;
 
         for (QuizQuestion question : quiz.getQuizQuestions()) {
-            String selectedAnswerId = answers.get(String.valueOf(question.getQuizQuestionId()));
-            if (selectedAnswerId != null) {
+            List<String> selectedAnswerIds = answers.get(String.valueOf(question.getQuizQuestionId()));
+            if (selectedAnswerIds != null && !selectedAnswerIds.isEmpty()) {
+                Set<String> selectedSet = selectedAnswerIds.stream().collect(Collectors.toSet());
+                Set<String> correctSet = question.getQuizAnswers().stream()
+                        .filter(QuizAnswer::isCorrect)
+                        .map(answer -> String.valueOf(answer.getQuizAnswerId()))
+                        .collect(Collectors.toSet());
                 for (QuizAnswer answer : question.getQuizAnswers()) {
-                    if (String.valueOf(answer.getQuizAnswerId()).equals(selectedAnswerId)) {
-                        answer.setUserAnswer(true);
-                        if (answer.isCorrect()) {
-                            score++;
-                        }
-                    } else {
-                        answer.setUserAnswer(false);
-                    }
+                    answer.setUserAnswer(selectedSet.contains(String.valueOf(answer.getQuizAnswerId())));
+                }
+                if (selectedSet.equals(correctSet)) {
+                    score++;
                 }
             }
         }
