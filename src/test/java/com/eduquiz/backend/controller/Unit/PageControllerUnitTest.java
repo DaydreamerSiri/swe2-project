@@ -4,6 +4,7 @@ import com.eduquiz.backend.controller.PageController;
 import com.eduquiz.backend.entity.Group;
 import com.eduquiz.backend.entity.Quiz;
 import com.eduquiz.backend.entity.User;
+import com.eduquiz.backend.repository.QuizQuestionRepository;
 import com.eduquiz.backend.repository.QuizRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,9 @@ class PageControllerUnitTest {
 
     @MockBean
     private QuizRepository quizRepository;
+
+    @MockBean
+    private QuizQuestionRepository quizQuestionRepository;
 
     @Test
     void clickingEditButtonOpensSelectedQuizInsteadOfWhitelabelError() throws Exception {

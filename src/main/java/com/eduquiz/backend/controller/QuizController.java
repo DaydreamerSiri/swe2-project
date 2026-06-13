@@ -8,11 +8,13 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PathVariable;
 import com.eduquiz.backend.entity.Group;
 import com.eduquiz.backend.repository.GroupRepository;
 import com.eduquiz.backend.entity.QuizQuestion;
 import com.eduquiz.backend.entity.QuizAnswer;
 import com.eduquiz.backend.repository.QuizQuestionRepository;
+import jakarta.transaction.Transactional;
 
 @Controller
 public class QuizController {
@@ -133,5 +135,58 @@ public class QuizController {
         quizQuestionRepository.save(quizQuestion);
 
         return "redirect:/quizpage-t-create-questions/" + quizId;
+    }
+
+    @Transactional
+    @PostMapping("/quiz/question/{questionId}/edit")
+    public String updateQuizQuestion(
+            @PathVariable("questionId") Integer questionId,
+            @RequestParam("questionText") String questionText,
+            @RequestParam("questionType") String questionType,
+            @RequestParam("answer1") String answer1,
+            @RequestParam("answer2") String answer2,
+            @RequestParam("answer3") String answer3,
+            @RequestParam("answer4") String answer4,
+            @RequestParam("correctAnswers") List<Integer> correctAnswers
+    ) {
+        QuizQuestion question = quizQuestionRepository
+                .findByQuizQuestionId(questionId)
+                .orElseThrow(() -> new IllegalArgumentException("Frage nicht gefunden"));
+
+        QuizQuestion.QuestionType type = QuizQuestion.QuestionType.valueOf(questionType);
+        validateCorrectAnswers(type, correctAnswers);
+
+        List<QuizAnswer> answers = question.getQuizAnswers();
+        if (answers.size() != 4) {
+            throw new IllegalStateException("Eine bearbeitbare Frage muss genau vier Antworten besitzen");
+        }
+
+        question.setQuestionText(questionText);
+        question.setQuestionType(type);
+
+        List<String> answerTexts = List.of(answer1, answer2, answer3, answer4);
+        for (int index = 0; index < answers.size(); index++) {
+            QuizAnswer answer = answers.get(index);
+            answer.setAnswerText(answerTexts.get(index));
+            answer.setCorrect(correctAnswers.contains(index + 1));
+        }
+
+        quizQuestionRepository.save(question);
+        return "redirect:/quizpage-t-edit/" + question.getQuiz().getQuizId();
+    }
+
+    private void validateCorrectAnswers(
+            QuizQuestion.QuestionType type,
+            List<Integer> correctAnswers
+    ) {
+        if (correctAnswers.stream().anyMatch(answer -> answer < 1 || answer > 4)) {
+            throw new IllegalArgumentException("Ungültige Antwortauswahl");
+        }
+        if (type == QuizQuestion.QuestionType.SINGLE_CHOICE && correctAnswers.size() != 1) {
+            throw new IllegalArgumentException("Bei Single Choice muss genau eine richtige Antwort gewählt werden.");
+        }
+        if (type == QuizQuestion.QuestionType.MULTIPLE_CHOICE && correctAnswers.isEmpty()) {
+            throw new IllegalArgumentException("Bei Multiple Choice muss mindestens eine richtige Antwort gewählt werden.");
+        }
     }
 }

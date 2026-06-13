@@ -61,52 +61,39 @@
         </button>
       </div>
 
+      <div th:if="${#lists.isEmpty(questions)}"
+           class="bg-[#D5D5D5] mx-44 mt-20 p-10 rounded-[70px] border-black border-[3px] text-center">
+        <p class="text-2xl font-bold">Dieser Test enthält noch keine Fragen.</p>
+      </div>
+
       <!--Frage-Block(weissser block)-->
-      <div class="bg-[#D5D5D5] mx-44 mt-20 pb-4 rounded-[70px] border-black border-[3px]">
+      <div th:each="question, questionStatus : ${questions}"
+           class="bg-[#D5D5D5] mx-44 mt-20 pb-4 rounded-[70px] border-black border-[3px]">
         <div class="flex items-center mt-6 ml-12 mb-10 space-x-10">
-          <h3 class="text-[30px] font-bold">Frage x</h3>
-          <button class="bg-transparent text-black px-4 py-2  hover:scale-105  border-0">
-            <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6 " alt="edit-button">
-          </button>
+          <h3 class="text-[30px] font-bold"
+              th:text="|Frage ${questionStatus.count}: ${question.questionText}|">
+            Frage
+          </h3>
+          <a th:href="@{/quiz/question/{questionId}/edit(questionId=${question.quizQuestionId})}"
+             class="bg-transparent text-black px-4 py-2 hover:scale-105 border-0">
+            <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6" alt="Frage bearbeiten">
+          </a>
         </div>
 
         <div class="m-10">
           <div class="space-y-4">
-        
-        <div class="bg-[#A9A9A9] flex items-center justify-between px-10 py-5 pl-5 rounded-[70px] hover:shadow-lg mb-3">
-          <button class="flex-1 text-left">Antwort 1</button>
-          <button class="text-black   bg-transparent px-3 py-1 rounded-[70px] hover:scale-105 mr-40">
-            <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6 " alt="edit-button">
-          </button>
-          <button class="bg-misc-green text-white px-5 py-2 rounded-[70px] shadow ml-4">richtige antwort</button>
-        </div>
-
-        <div class="bg-[#A9A9A9] flex items-center justify-between px-10 py-5 pl-5 rounded-[70px] hover:shadow-lg mb-3">
-          <button class="flex-1 text-left">Antwort 2</button>
-          <button class="text-black   bg-transparent px-3 py-1 rounded-[70px] hover:scale-105 mr-40">
-            <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6 " alt="edit-button">
-          </button>
-          <button class="bg-red-500 text-white px-5 py-2 rounded-[70px] shadow ml-4">falsche Antwort</button>
-        </div>
-
-        <div class="bg-[#A9A9A9] flex items-center justify-between px-10 py-5 pl-5 rounded-[70px] hover:shadow-lg mb-3">
-          <button class="flex-1 text-left">Antwort 3</button>
-          <button class="text-black   bg-transparent px-3 py-1 rounded-[70px] hover:scale-105 mr-40">
-            <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6 " alt="edit-button">
-          </button>
-          <button class="bg-red-500 text-white px-5 py-2 rounded-[70px] shadow ml-4">falsche Antwort</button>
-        </div>
-
-        <div class="bg-[#A9A9A9] flex items-center justify-between px-10 py-5 pl-5 rounded-[70px] hover:shadow-lg mb-3">
-          <button class="flex-1 text-left">Antwort 4</button>
-          <button class="text-black   bg-transparent px-3 py-1 rounded-[70px] hover:scale-105 mr-40">
-            <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6 " alt="edit-button">
-          </button>
-          <button class="bg-red-500 text-white px-5 py-2 rounded-[70px] shadow ml-4">falsche Antwort</button>
+            <div th:each="answer : ${question.quizAnswers}"
+                 class="bg-[#A9A9A9] flex items-center justify-between px-10 py-5 pl-5 rounded-[70px] hover:shadow-lg mb-3">
+              <span class="flex-1 text-left" th:text="${answer.answerText}">Antwort</span>
+              <span th:classappend="${answer.correct} ? 'bg-misc-green' : 'bg-red-500'"
+                    class="text-white px-5 py-2 rounded-[70px] shadow ml-4"
+                    th:text="${answer.correct} ? 'richtige Antwort' : 'falsche Antwort'">
+                Antwortstatus
+              </span>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
   </div>
 </body>
 </html>
