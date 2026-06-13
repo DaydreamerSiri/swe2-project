@@ -178,13 +178,25 @@ public class PageController {
                 .findByQuizQuestionId(questionId)
                 .orElseThrow(() -> new IllegalArgumentException("Frage nicht gefunden"));
 
-        if (question.getQuizAnswers().size() != 4) {
-            throw new IllegalStateException("Eine bearbeitbare Frage muss genau vier Antworten besitzen");
-        }
+        QuizQuestion.QuestionType questionType = determineQuestionType(question);
 
         model.addAttribute("quiz", question.getQuiz());
         model.addAttribute("question", question);
+        model.addAttribute("questionType", questionType);
         return "pages/quizPage-T-EditQuestion";
+    }
+
+    private QuizQuestion.QuestionType determineQuestionType(QuizQuestion question) {
+        if (question.getQuestionType() != null) {
+            return question.getQuestionType();
+        }
+
+        long correctAnswerCount = question.getQuizAnswers().stream()
+                .filter(answer -> answer.isCorrect())
+                .count();
+        return correctAnswerCount > 1
+                ? QuizQuestion.QuestionType.MULTIPLE_CHOICE
+                : QuizQuestion.QuestionType.SINGLE_CHOICE;
     }
 
     @GetMapping("/quizpage-t-play")

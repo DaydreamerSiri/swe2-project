@@ -143,10 +143,7 @@ public class QuizController {
             @PathVariable("questionId") Integer questionId,
             @RequestParam("questionText") String questionText,
             @RequestParam("questionType") String questionType,
-            @RequestParam("answer1") String answer1,
-            @RequestParam("answer2") String answer2,
-            @RequestParam("answer3") String answer3,
-            @RequestParam("answer4") String answer4,
+            @RequestParam("answerTexts") List<String> answerTexts,
             @RequestParam("correctAnswers") List<Integer> correctAnswers
     ) {
         QuizQuestion question = quizQuestionRepository
@@ -154,17 +151,15 @@ public class QuizController {
                 .orElseThrow(() -> new IllegalArgumentException("Frage nicht gefunden"));
 
         QuizQuestion.QuestionType type = QuizQuestion.QuestionType.valueOf(questionType);
-        validateCorrectAnswers(type, correctAnswers);
-
         List<QuizAnswer> answers = question.getQuizAnswers();
-        if (answers.size() != 4) {
-            throw new IllegalStateException("Eine bearbeitbare Frage muss genau vier Antworten besitzen");
+        if (answers.isEmpty() || answerTexts.size() != answers.size()) {
+            throw new IllegalArgumentException("Die Anzahl der Antworten ist ungültig");
         }
+        validateCorrectAnswers(type, correctAnswers, answers.size());
 
         question.setQuestionText(questionText);
         question.setQuestionType(type);
 
-        List<String> answerTexts = List.of(answer1, answer2, answer3, answer4);
         for (int index = 0; index < answers.size(); index++) {
             QuizAnswer answer = answers.get(index);
             answer.setAnswerText(answerTexts.get(index));
@@ -177,9 +172,10 @@ public class QuizController {
 
     private void validateCorrectAnswers(
             QuizQuestion.QuestionType type,
-            List<Integer> correctAnswers
+            List<Integer> correctAnswers,
+            int answerCount
     ) {
-        if (correctAnswers.stream().anyMatch(answer -> answer < 1 || answer > 4)) {
+        if (correctAnswers.stream().anyMatch(answer -> answer < 1 || answer > answerCount)) {
             throw new IllegalArgumentException("Ungültige Antwortauswahl");
         }
         if (type == QuizQuestion.QuestionType.SINGLE_CHOICE && correctAnswers.size() != 1) {

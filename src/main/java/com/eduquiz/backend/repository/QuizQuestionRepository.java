@@ -12,6 +12,6 @@ public interface QuizQuestionRepository extends JpaRepository<QuizQuestion, Inte
     @EntityGraph(attributePaths = "quizAnswers")
     List<QuizQuestion> findByQuiz_QuizIdOrderByQuizQuestionIdAsc(int quizId);
 
-    @EntityGraph(attributePaths = "quizAnswers")
+    @EntityGraph(attributePaths = {"quizAnswers", "quiz"})
     Optional<QuizQuestion> findByQuizQuestionId(int quizQuestionId);
 }

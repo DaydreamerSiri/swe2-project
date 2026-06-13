@@ -135,10 +135,11 @@ public class QuizQuestionIntegrationTest {
                         .session(session)
                         .param("questionText", "Aktualisierte Frage")
                         .param("questionType", "MULTIPLE_CHOICE")
-                        .param("answer1", "Neue Antwort 1")
-                        .param("answer2", "Neue Antwort 2")
-                        .param("answer3", "Neue Antwort 3")
-                        .param("answer4", "Neue Antwort 4")
+                        .param("answerTexts",
+                                "Neue Antwort 1",
+                                "Neue Antwort 2",
+                                "Neue Antwort 3",
+                                "Neue Antwort 4")
                         .param("correctAnswers", "2", "4"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/quizpage-t-edit/" + quiz.getQuizId()));
@@ -162,14 +163,51 @@ public class QuizQuestionIntegrationTest {
                 .containsExactly(false, true, false, true);
     }
 
+    @Test
+    void legacyQuestionWithTwoAnswersAndNoTypeCanBeEdited() throws Exception {
+        QuizQuestion question = createQuestion(2, null);
+
+        mockMvc.perform(get("/quiz/question/{questionId}/edit", question.getQuizQuestionId())
+                        .session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("value=\"Alte Antwort 1\"")))
+                .andExpect(content().string(containsString("value=\"Alte Antwort 2\"")));
+
+        mockMvc.perform(post("/quiz/question/{questionId}/edit", question.getQuizQuestionId())
+                        .session(session)
+                        .param("questionText", "Bearbeitete Bestandsfrage")
+                        .param("questionType", "SINGLE_CHOICE")
+                        .param("answerTexts", "Neue erste Antwort", "Neue zweite Antwort")
+                        .param("correctAnswers", "2"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/quizpage-t-edit/" + quiz.getQuizId()));
+
+        QuizQuestion updatedQuestion = quizQuestionRepository
+                .findByQuizQuestionId(question.getQuizQuestionId())
+                .orElseThrow();
+        assertThat(updatedQuestion.getQuizAnswers())
+                .extracting(QuizAnswer::getAnswerText)
+                .containsExactly("Neue erste Antwort", "Neue zweite Antwort");
+        assertThat(updatedQuestion.getQuizAnswers())
+                .extracting(QuizAnswer::isCorrect)
+                .containsExactly(false, true);
+    }
+
     private QuizQuestion createQuestion() {
+        return createQuestion(4, QuizQuestion.QuestionType.SINGLE_CHOICE);
+    }
+
+    private QuizQuestion createQuestion(
+            int answerCount,
+            QuizQuestion.QuestionType questionType
+    ) {
         QuizQuestion question = new QuizQuestion();
         question.setQuestionText("Alte Frage");
-        question.setQuestionType(QuizQuestion.QuestionType.SINGLE_CHOICE);
+        question.setQuestionType(questionType);
         question.setQuiz(quiz);
 
         List<QuizAnswer> answers = new ArrayList<>();
-        for (int number = 1; number <= 4; number++) {
+        for (int number = 1; number <= answerCount; number++) {
             QuizAnswer answer = new QuizAnswer();
             answer.setAnswerText("Alte Antwort " + number);
             answer.setCorrect(number == 1);
