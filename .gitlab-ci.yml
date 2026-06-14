@@ -1,23 +1,48 @@
+image: maven:3.9-eclipse-temurin-17
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  MAVEN_CLI_OPTS: "--batch-mode --errors --show-version"
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .m2/repository
+
 stages:
+  - lint
+  - build
   - test
+  - package
 
-unit-tests:
-  stage: test
-  image: maven:3.9.4-eclipse-temurin-17
+lint:
+  stage: lint
   script:
-    - echo "Running Unit Tests..."
-    - mvn clean test -Dtest=com.eduquiz.backend.controller.Unit.GroupControllerUnitTest
+    - mvn $MAVEN_CLI_OPTS checkstyle:check
+  allow_failure: true
 
-integration-tests:
-  stage: test
-  image: maven:3.9.4-eclipse-temurin-17
+compile:
+  stage: build
   script:
-    - echo "Running Integration Tests..."
-    - mvn clean test -Dtest=com.eduquiz.backend.controller.integration.GroupControllerIntegrationTest
+    - mvn $MAVEN_CLI_OPTS compile
 
-system-tests:
+test:
   stage: test
-  image: maven:3.9.4-eclipse-temurin-17
   script:
-    - echo "Running System Tests..."
-    - mvn clean test -Dtest=com.eduquiz.backend.System.SystemTest
+    - mvn $MAVEN_CLI_OPTS test
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - target/surefire-reports/TEST-*.xml
+
+package:
+  stage: package
+  script:
+    - mvn $MAVEN_CLI_OPTS package -DskipTests
+  artifacts:
+    paths:
+      - target/*.jar
+    expire_in: 1 week
+  only:
+    - main
