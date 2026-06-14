@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduQuiz - Frage bearbeiten</title>
+    <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+</head>
+<body>
+<header>
+    <div class="bg-primary-purple py-4 shadow-md">
+        <div class="container mx-auto flex items-center justify-between px-4 relative">
+            <div class="absolute left-4 flex items-center gap-4">
+                <button class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg"
+                        th:text="${user.role}"></button>
+            </div>
+            <h1 class="text-4xl font-bold text-black mx-auto text-center">EduQuiz</h1>
+            <div th:replace="fragments/userDropdown :: userDropdown"></div>
+        </div>
+    </div>
+</header>
+
+<main class="container mt-20 mx-auto bg-primary-steelblue rounded-[35px] pb-20">
+    <div class="flex items-center justify-between px-10 pt-8">
+        <a th:href="@{/quizpage-t-edit/{quizId}(quizId=${quiz.quizId})}"
+           class="text-4xl bg-[#D5D5D5] text-black px-8 py-2 rounded-full shadow hover:shadow-lg mr-5">
+            <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Zurück">
+        </a>
+        <div class="bg-[#D5D5D5] px-6 py-4 rounded-full shadow-lg mr-16 mb-2 w-full">
+            <h2 class="text-4xl font-bold text-center" th:text="${quiz.quizName}">Test Name</h2>
+        </div>
+    </div>
+
+    <div class="relative bg-misc-gray text-black px-6 py-4 rounded-[35px] shadow-md ml-10 mr-10 mt-5 mb-8">
+        <p th:text="${quiz.quizDescription}">Quiz Beschreibung</p>
+    </div>
+
+    <div class="bg-misc-gray text-black px-6 py-6 rounded-[35px] shadow-md ml-10 mr-10 mt-5 mb-8">
+        <h3 class="text-2xl font-bold mb-6">Frage bearbeiten</h3>
+
+        <form th:action="@{/quiz/question/{questionId}/edit(questionId=${question.quizQuestionId})}"
+              method="post"
+              class="flex flex-col gap-4">
+            <div>
+                <label class="font-bold block mb-2" for="questionText">Fragetext</label>
+                <input id="questionText" type="text" name="questionText"
+                       th:value="${question.questionText}"
+                       class="w-full p-3 rounded-lg border border-gray-300" required>
+            </div>
+
+            <div th:each="answer, answerStatus : ${question.quizAnswers}">
+                <label class="font-bold block mb-2"
+                       th:for="'answer' + ${answerStatus.count}"
+                       th:text="'Antwort ' + ${answerStatus.count}">Antwort</label>
+                <input type="text"
+                       th:id="'answer' + ${answerStatus.count}"
+                       name="answerTexts"
+                       th:value="${answer.answerText}"
+                       class="w-full p-3 rounded-lg border border-gray-300" required>
+            </div>
+
+            <div>
+                <label class="font-bold block mb-2" for="questionTypeSelect">Fragetyp</label>
+                <select id="questionTypeSelect" name="questionType"
+                        class="w-full p-3 rounded-lg border border-gray-300" required>
+                    <option value="SINGLE_CHOICE"
+                            th:selected="${questionType.name() == 'SINGLE_CHOICE'}">Single Choice</option>
+                    <option value="MULTIPLE_CHOICE"
+                            th:selected="${questionType.name() == 'MULTIPLE_CHOICE'}">Multiple Choice</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="font-bold block mb-2">Korrekte Antwort/en auswählen</label>
+                <div th:each="answer, answerStatus : ${question.quizAnswers}"
+                     class="flex items-center gap-3 mb-2">
+                    <input class="correct-answer-input"
+                           th:type="${questionType.name() == 'SINGLE_CHOICE'} ? 'radio' : 'checkbox'"
+                           name="correctAnswers"
+                           th:value="${answerStatus.count}"
+                           th:checked="${answer.correct}">
+                    <span th:text="'Antwort ' + ${answerStatus.count} + ' ist korrekt'">Antwort ist korrekt</span>
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-4">
+                <button type="submit"
+                        class="bg-misc-green text-black font-bold px-6 py-3 rounded-[70px] hover:bg-green-700">
+                    Fertig
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script>
+    const questionTypeSelect = document.getElementById("questionTypeSelect");
+    const correctAnswerInputs = document.querySelectorAll(".correct-answer-input");
+
+    function updateCorrectAnswerInputType(clearSelection) {
+        const inputType = questionTypeSelect.value === "SINGLE_CHOICE" ? "radio" : "checkbox";
+        correctAnswerInputs.forEach(input => {
+            input.type = inputType;
+            if (clearSelection) {
+                input.checked = false;
+            }
+        });
+    }
+
+    questionTypeSelect.addEventListener("change", () => updateCorrectAnswerInputType(true));
+    updateCorrectAnswerInputType(false);
+</script>
+</body>
+</html>
