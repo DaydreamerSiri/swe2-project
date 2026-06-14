@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8" />
@@ -60,7 +60,7 @@
                     <div class="bg-[#A9A9A9] flex items-center justify-between pl-10 rounded-[70px] mb-5 w-[30rem]">
                         <!-- Punktzahl -->
                         <p class="text-white font-bold text-center m-5 rounded-[70px] w-[9rem] "
-                           th:classappend="${result.score >= 0 ? ' p-4 bg-[#83A054]' : ([result.quiz.quizId] >= 5 ? 'bg-[#FFC300]' : 'bg-[#FF4C4C]')}"
+                           th:classappend="${result.score == gesamtfragen[result.quiz.quizId] ? 'p-4 bg-[#83A054]' : (result.score >= gesamtfragen[result.quiz.quizId] / 2.0 ? 'p-4 bg-[#FFC300]' : 'p-4 bg-[#FF4C4C]')}"
                            th:text="${result.score} + ' / ' + ${gesamtfragen[result.quiz.quizId]} + ' Punkte'"></p>
                     </div>
                 </div>
