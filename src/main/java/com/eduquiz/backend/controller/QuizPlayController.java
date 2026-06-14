@@ -99,8 +99,20 @@ public class QuizPlayController {
         if (quizOptional.isPresent()) {
             Quiz quiz = quizOptional.get();
             Group group = quiz.getGroup();
+            if (group == null) {
+                model.addAttribute("error", "Gruppe nicht gefunden");
+                return "error";
+            }
+
+            GroupStatistic groupStatistic = groupStatisticRepository.findByGroup_GroupId(group.getGroupId());
+            if (groupStatistic == null) {
+                groupStatistic = new GroupStatistic();
+                groupStatistic.setGroup(group);
+                groupStatisticRepository.save(groupStatistic);
+            }
+
             PostQuizStatistic poststat = new PostQuizStatistic();
-            poststat.setGroupStatistic(groupStatisticRepository.findByGroup_GroupId(group.getGroupId()));
+            poststat.setGroupStatistic(groupStatistic);
             postQuizStatisticRepository.save(poststat);
 
             // Calculate score

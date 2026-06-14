@@ -1,7 +1,9 @@
 package com.eduquiz.backend.controller;
 
 import com.eduquiz.backend.entity.Quiz;
+import com.eduquiz.backend.entity.QuizQuestion;
 import com.eduquiz.backend.entity.User;
+import com.eduquiz.backend.repository.QuizQuestionRepository;
 import com.eduquiz.backend.repository.QuizRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -14,9 +16,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class PageController {
 
     private final QuizRepository quizRepository;
+    private final QuizQuestionRepository quizQuestionRepository;
 
-    public PageController(QuizRepository quizRepository) {
+    public PageController(QuizRepository quizRepository, QuizQuestionRepository quizQuestionRepository) {
         this.quizRepository = quizRepository;
+        this.quizQuestionRepository = quizQuestionRepository;
     }
 
     @GetMapping("/")
@@ -154,8 +158,45 @@ public class PageController {
         }
         Quiz quiz = quizRepository.findById(quizId)
                 .orElseThrow(() -> new IllegalArgumentException("Test nicht gefunden"));
+        model.addAttribute("questions",
+                quizQuestionRepository.findByQuiz_QuizIdOrderByQuizQuestionIdAsc(quizId));
         model.addAttribute("quiz", quiz);
         return "pages/quizPage-T-Edit";
+    }
+
+    @GetMapping("/quiz/question/{questionId}/edit")
+    public String getQuizQuestionEditForTeachers(
+            @PathVariable("questionId") Integer questionId,
+            HttpSession session,
+            Model model
+    ) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        QuizQuestion question = quizQuestionRepository
+                .findByQuizQuestionId(questionId)
+                .orElseThrow(() -> new IllegalArgumentException("Frage nicht gefunden"));
+
+        QuizQuestion.QuestionType questionType = determineQuestionType(question);
+
+        model.addAttribute("quiz", question.getQuiz());
+        model.addAttribute("question", question);
+        model.addAttribute("questionType", questionType);
+        return "pages/quizPage-T-EditQuestion";
+    }
+
+    private QuizQuestion.QuestionType determineQuestionType(QuizQuestion question) {
+        if (question.getQuestionType() != null) {
+            return question.getQuestionType();
+        }
+
+        long correctAnswerCount = question.getQuizAnswers().stream()
+                .filter(answer -> answer.isCorrect())
+                .count();
+        return correctAnswerCount > 1
+                ? QuizQuestion.QuestionType.MULTIPLE_CHOICE
+                : QuizQuestion.QuestionType.SINGLE_CHOICE;
     }
 
     @GetMapping("/quizpage-t-play")

@@ -20,6 +20,7 @@ public class QuizAnswer {
 
     @ManyToOne
     @JoinColumn(name = "quiz_question_id", nullable = false, foreignKey = @ForeignKey(name = "fk_quiz_answer_quiz_question"))
+    @ToString.Exclude
     private QuizQuestion quizQuestion;
 
     private boolean userAnswer;

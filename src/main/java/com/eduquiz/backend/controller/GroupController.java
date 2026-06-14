@@ -1,9 +1,11 @@
 package com.eduquiz.backend.controller;
 
 import com.eduquiz.backend.entity.Group;
+import com.eduquiz.backend.entity.GroupStatistic;
 import com.eduquiz.backend.entity.Quiz;
 import com.eduquiz.backend.entity.User;
 import com.eduquiz.backend.repository.GroupRepository;
+import com.eduquiz.backend.repository.GroupStatisticRepository;
 import com.eduquiz.backend.repository.QuizRepository;
 import com.eduquiz.backend.repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
@@ -27,10 +29,14 @@ public class GroupController {
 
     private final QuizRepository quizRepository;
 
-    public GroupController(GroupRepository groupRepository, UserRepository userRepository, QuizRepository quizRepository) {
+    private final GroupStatisticRepository groupStatisticRepository;
+
+    public GroupController(GroupRepository groupRepository, UserRepository userRepository,
+                           QuizRepository quizRepository, GroupStatisticRepository groupStatisticRepository) {
         this.groupRepository = groupRepository;
         this.userRepository = userRepository;
         this.quizRepository = quizRepository;
+        this.groupStatisticRepository = groupStatisticRepository;
     }
 
 
@@ -89,6 +95,11 @@ public class GroupController {
         userEnsured.getGroups().add(group);
 
         groupRepository.save(group);
+
+        GroupStatistic groupStatistic = new GroupStatistic();
+        groupStatistic.setGroup(group);
+        groupStatisticRepository.save(groupStatistic);
+
         userRepository.save(userEnsured);
 
         return "redirect:/homepage-t";
