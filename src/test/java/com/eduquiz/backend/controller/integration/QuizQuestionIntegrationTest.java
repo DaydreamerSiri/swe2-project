@@ -161,6 +161,13 @@ public class QuizQuestionIntegrationTest {
         assertThat(updatedQuestion.getQuizAnswers())
                 .extracting(QuizAnswer::isCorrect)
                 .containsExactly(false, true, false, true);
+
+        mockMvc.perform(get("/quizpage-t-edit/{quizId}", quiz.getQuizId())
+                        .session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Frage 1: Aktualisierte Frage")))
+                .andExpect(content().string(containsString("Neue Antwort 1")))
+                .andExpect(content().string(containsString("Neue Antwort 4")));
     }
 
     @Test
