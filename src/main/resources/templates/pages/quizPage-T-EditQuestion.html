@@ -49,14 +49,13 @@
             </div>
 
             <div th:each="answer, answerStatus : ${question.quizAnswers}">
-                <label class="font-bold block mb-2"
-                       th:for="'answer' + ${answerStatus.count}"
-                       th:text="'Antwort ' + ${answerStatus.count}">Antwort</label>
-                <input type="text"
-                       th:id="'answer' + ${answerStatus.count}"
-                       name="answerTexts"
-                       th:value="${answer.answerText}"
-                       class="w-full p-3 rounded-lg border border-gray-300" required>
+                <label class="font-bold block mb-2">
+                    <span th:text="'Antwort ' + ${answerStatus.count}">Antwort</span>
+                    <input type="text"
+                           name="answerTexts"
+                           th:value="${answer.answerText}"
+                           class="w-full p-3 rounded-lg border border-gray-300 font-normal" required>
+                </label>
             </div>
 
             <div>
@@ -74,12 +73,14 @@
                 <label class="font-bold block mb-2">Korrekte Antwort/en auswählen</label>
                 <div th:each="answer, answerStatus : ${question.quizAnswers}"
                      class="flex items-center gap-3 mb-2">
-                    <input class="correct-answer-input"
-                           th:type="${questionType.name() == 'SINGLE_CHOICE'} ? 'radio' : 'checkbox'"
-                           name="correctAnswers"
-                           th:value="${answerStatus.count}"
-                           th:checked="${answer.correct}">
-                    <span th:text="'Antwort ' + ${answerStatus.count} + ' ist korrekt'">Antwort ist korrekt</span>
+                    <label class="flex items-center gap-3">
+                        <input class="correct-answer-input"
+                               th:type="${questionType.name() == 'SINGLE_CHOICE'} ? 'radio' : 'checkbox'"
+                               name="correctAnswers"
+                               th:value="${answerStatus.count}"
+                               th:checked="${answer.correct}">
+                        <span th:text="'Antwort ' + ${answerStatus.count} + ' ist korrekt'">Antwort ist korrekt</span>
+                    </label>
                 </div>
             </div>
 
