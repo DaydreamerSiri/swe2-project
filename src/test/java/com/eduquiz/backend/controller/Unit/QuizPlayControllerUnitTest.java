@@ -2,6 +2,8 @@ package com.eduquiz.backend.controller.Unit;
 
 import com.eduquiz.backend.controller.QuizPlayController;
 import com.eduquiz.backend.entity.Group;
+import com.eduquiz.backend.entity.GroupStatistic;
+import com.eduquiz.backend.entity.PostQuizStatistic;
 import com.eduquiz.backend.entity.Quiz;
 import com.eduquiz.backend.entity.QuizQuestion;
 import com.eduquiz.backend.entity.User;
@@ -16,9 +18,14 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(QuizPlayController.class)
 class QuizPlayControllerUnitTest {
@@ -61,5 +68,30 @@ class QuizPlayControllerUnitTest {
                         .sessionAttr("loggedInUser", user))
                 .andExpect(content().string(containsString("Frage 1 von 2")))
                 .andExpect(content().string(containsString("Frage 2 von 2")));
+    }
+
+    @Test
+    void submitQuizCreatesMissingGroupStatistic() throws Exception {
+        User user = new User();
+        user.setRole(User.Role.STUDENT);
+
+        Group group = new Group();
+        group.setGroupId(7);
+
+        Quiz quiz = new Quiz();
+        quiz.setQuizId(3);
+        quiz.setGroup(group);
+        quiz.setQuizQuestions(List.of());
+
+        when(quizRepository.findById(3)).thenReturn(Optional.of(quiz));
+        when(groupStatisticRepository.findByGroup_GroupId(7)).thenReturn(null);
+
+        mockMvc.perform(post("/quizplay/3/submit")
+                        .sessionAttr("loggedInUser", user))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/grouppage-s/7"));
+
+        verify(groupStatisticRepository).save(any(GroupStatistic.class));
+        verify(postQuizStatisticRepository).save(any(PostQuizStatistic.class));
     }
 }

@@ -1,30 +1,24 @@
 package com.eduquiz.backend.controller.Unit;
 
 import com.eduquiz.backend.controller.GroupController;
+import com.eduquiz.backend.entity.Group;
+import com.eduquiz.backend.entity.GroupStatistic;
 import com.eduquiz.backend.entity.User;
-import com.eduquiz.backend.filter.SessionFilter;
 import com.eduquiz.backend.repository.GroupRepository;
+import com.eduquiz.backend.repository.GroupStatisticRepository;
 import com.eduquiz.backend.repository.QuizRepository;
 import com.eduquiz.backend.repository.UserRepository;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
-import jakarta.servlet.http.HttpSession;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.mockito.Mockito.*;
 
-import java.io.IOException;
 import java.util.Optional;
 
 @WebMvcTest(GroupController.class)
@@ -42,24 +36,8 @@ class GroupControllerUnitTest {
     @MockBean
     private QuizRepository quizRepository;
 
-    @Mock
-    private HttpSession session;
-
-    @Mock
-    private SessionFilter sessionFilter;
-
-    @BeforeEach
-    void setUp() throws ServletException, IOException {
-        MockitoAnnotations.openMocks(this);
-
-        // SessionFilter mock
-        doAnswer(invocation -> {
-            FilterChain chain = invocation.getArgument(2);
-            chain.doFilter(invocation.getArgument(0), invocation.getArgument(1));
-            return null;
-        }).when(sessionFilter).doFilter(any(), any(), any());
-    }
-
+    @MockBean
+    private GroupStatisticRepository groupStatisticRepository;
 
     @Test
     void testShowAllGroupsUnauthorized() throws Exception {
@@ -110,6 +88,26 @@ class GroupControllerUnitTest {
                         .param("groupDescription", "description"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/homepage-t"));
+
+        verify(groupRepository).save(any(Group.class));
+        verify(groupStatisticRepository).save(any(GroupStatistic.class));
+    }
+
+    @Test
+    void testShowGroupDetails() throws Exception {
+        User user = new User();
+        user.setRole(User.Role.TEACHER);
+
+        Group group = new Group();
+        group.setGroupId(2);
+
+        when(groupRepository.findById(2)).thenReturn(Optional.of(group));
+
+        mockMvc.perform(get("/grouppage-t/2").sessionAttr("loggedInUser", user))
+                .andExpect(status().isOk())
+                .andExpect(view().name("pages/grouppage-t"));
+
+        verify(quizRepository).findByGroup_GroupId(2);
     }
 
 }

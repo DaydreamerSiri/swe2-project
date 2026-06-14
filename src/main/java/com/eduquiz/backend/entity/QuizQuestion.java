@@ -22,10 +22,13 @@ public class QuizQuestion {
     private QuestionType questionType;
 
     @OneToMany(mappedBy = "quizQuestion", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("quizAnswerId ASC")
+    @ToString.Exclude
     private List<QuizAnswer> quizAnswers;
 
     @ManyToOne
     @JoinColumn(name = "quiz_id", nullable = false, foreignKey = @ForeignKey(name = "fk_quiz_question_quiz"))
+    @ToString.Exclude
     private Quiz quiz;
 
     public enum QuestionType {
