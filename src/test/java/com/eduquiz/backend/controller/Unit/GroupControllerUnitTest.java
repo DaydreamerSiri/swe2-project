@@ -4,6 +4,7 @@ import com.eduquiz.backend.controller.GroupController;
 import com.eduquiz.backend.entity.User;
 import com.eduquiz.backend.filter.SessionFilter;
 import com.eduquiz.backend.repository.GroupRepository;
+import com.eduquiz.backend.repository.GroupStatisticRepository;
 import com.eduquiz.backend.repository.QuizRepository;
 import com.eduquiz.backend.repository.UserRepository;
 import jakarta.servlet.FilterChain;
@@ -41,6 +42,9 @@ class GroupControllerUnitTest {
 
     @MockBean
     private QuizRepository quizRepository;
+
+    @MockBean
+    private GroupStatisticRepository groupStatisticRepository;
 
     @Mock
     private HttpSession session;
