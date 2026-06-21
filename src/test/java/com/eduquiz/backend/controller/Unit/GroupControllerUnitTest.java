@@ -7,6 +7,7 @@ import com.eduquiz.backend.entity.User;
 import com.eduquiz.backend.repository.GroupRepository;
 import com.eduquiz.backend.repository.GroupStatisticRepository;
 import com.eduquiz.backend.repository.QuizRepository;
+import com.eduquiz.backend.repository.QuizResultRepository;
 import com.eduquiz.backend.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,9 @@ class GroupControllerUnitTest {
 
     @MockBean
     private GroupStatisticRepository groupStatisticRepository;
+
+    @MockBean
+    private QuizResultRepository quizResultRepository;
 
     @Test
     void testShowAllGroupsUnauthorized() throws Exception {
@@ -108,6 +112,47 @@ class GroupControllerUnitTest {
                 .andExpect(view().name("pages/grouppage-t"));
 
         verify(quizRepository).findByGroup_GroupId(2);
+    }
+
+    @Test
+    void testDeleteGroupAsTeacher() throws Exception {
+        User teacher = new User();
+        teacher.setUserId(1);
+        teacher.setRole(User.Role.TEACHER);
+
+        Group group = new Group();
+        group.setGroupId(2);
+        group.getParticipants().add(teacher);
+        teacher.getGroups().add(group);
+
+        when(groupRepository.existsById(2)).thenReturn(true);
+        when(userRepository.existsByUserIdAndGroups_GroupId(1, 2)).thenReturn(true);
+
+        mockMvc.perform(post("/groups/2/delete").sessionAttr("loggedInUser", teacher))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/homepage-t"));
+
+        verify(quizResultRepository).deleteByQuizGroupId(2);
+        verify(groupRepository).deleteQuizAnswersByGroupId(2);
+        verify(groupRepository).deleteQuizQuestionsByGroupId(2);
+        verify(groupRepository).deleteQuizzesByGroupId(2);
+        verify(groupRepository).deletePostQuizStatisticsByGroupId(2);
+        verify(groupRepository).deleteGroupStatisticsByGroupId(2);
+        verify(groupRepository).deleteGroupAssignments(2);
+        verify(groupRepository).deleteGroupById(2);
+    }
+
+    @Test
+    void testDeleteGroupAsStudentIsRejected() throws Exception {
+        User student = new User();
+        student.setUserId(1);
+        student.setRole(User.Role.STUDENT);
+
+        mockMvc.perform(post("/groups/2/delete").sessionAttr("loggedInUser", student))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/?error=unauthorizedRole"));
+
+        verify(groupRepository, never()).deleteGroupById(anyInt());
     }
 
 }
