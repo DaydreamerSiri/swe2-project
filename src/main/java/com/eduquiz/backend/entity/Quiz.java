@@ -20,6 +20,8 @@ public class Quiz {
 
     private String quizDescription;
 
+    private Integer timeLimitMinutes;
+
     @Enumerated(EnumType.STRING)
     private Visibility visibility;
 

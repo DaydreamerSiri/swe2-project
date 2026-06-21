@@ -40,6 +40,20 @@
                     placeholder="Testbeschreibung"
                     required
             ></textarea>
+            <label for="timeLimitMinutes"
+                   class="block text-sm font-medium text-gray-700 mt-2">
+                Zeitlimit (Minuten)
+            </label>
+
+            <input
+                    id="timeLimitMinutes"
+                    name="timeLimitMinutes"
+                    class="block rounded-md text-center py-1 px-4 mb-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none focus:ring-0"
+                    type="number"
+                    min="1"
+                    placeholder="z.B. 15"
+                    required
+            />
             <input type="hidden" name="visibility" value="PUBLIC" />
         </div>
 

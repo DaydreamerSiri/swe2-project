@@ -36,6 +36,7 @@ public class QuizController {
     public String createQuiz(
             @RequestParam("quizName") String quizName,
             @RequestParam("quizDescription") String quizDescription,
+            @RequestParam("timeLimitMinutes") Integer timeLimitMinutes,
             @RequestParam("groupId") Integer groupId, // Group ID is required
             @RequestParam(value = "visibility", defaultValue = "PUBLIC") String visibility
     ) {
@@ -47,6 +48,7 @@ public class QuizController {
         Quiz quiz = new Quiz();
         quiz.setQuizName(quizName);
         quiz.setQuizDescription(quizDescription);
+        quiz.setTimeLimitMinutes(timeLimitMinutes);
         quiz.setGroup(group); // Associate the quiz with the group
 
         try {

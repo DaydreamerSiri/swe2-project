@@ -75,6 +75,7 @@ public class SystemTest {
                         .session(session)
                         .param("quizName", "System Test Quiz")
                         .param("quizDescription", "A quiz for testing")
+                        .param("timeLimitMinutes", "15")
                         .param("groupId", String.valueOf(createdGroup.getGroupId()))
                         .param("visibility", "PRIVATE")) // Sichtbarkeit als Beispiel
                 .andExpect(status().is3xxRedirection());

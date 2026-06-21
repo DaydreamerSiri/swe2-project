@@ -32,7 +32,7 @@
     </div>
 </header>
 
-<form th:action="@{/quizplay/{quizId}/submit(quizId=${quiz.quizId})}" method="post">
+<form id="quizForm" th:action="@{/quizplay/{quizId}/submit(quizId=${quiz.quizId})}" method="post">
     <div class="container mt-20 mx-auto bg-primary-steelblue rounded-[35px] pb-52">
         <!-- Back and Quiz Name Section -->
         <div class="flex items-center justify-between px-10">
@@ -49,6 +49,10 @@
         <!-- Quiz Description -->
         <div class="relative bg-misc-gray text-black px-6 py-4 rounded-[35px] shadow-md ml-10 mr-10 mt-5 mb-8">
             <p th:text="${quiz.quizDescription}">Quiz Beschreibung Placeholder</p>
+        </div>
+        <div class="text-center text-2xl font-bold mb-8">
+            Verbleibende Zeit:
+            <span id="timer"></span>
         </div>
 
         <!-- Questions and Answers Section -->
@@ -108,5 +112,51 @@
         </div>
     </div>
 </form>
+<script th:inline="javascript">
+    let timeLimitMinutes =
+        [[${quiz.timeLimitMinutes}]];
+
+    const timerElement =
+        document.getElementById("timer");
+
+    if (timeLimitMinutes == null) {
+
+        timerElement.textContent = "Kein Zeitlimit"; //// Ältere Quizze vor dem Zeitlimit-Feature besitzen kein Zeitlimit.
+
+    } else {
+
+        let remainingSeconds =
+            timeLimitMinutes * 60;
+
+        function updateTimer() {
+
+            const minutes =
+                Math.floor(remainingSeconds / 60);
+
+            const seconds =
+                remainingSeconds % 60;
+
+            timerElement.textContent =
+                String(minutes).padStart(2, '0')
+                + ":"
+                + String(seconds).padStart(2, '0');
+
+            if (remainingSeconds <= 10) {
+                timerElement.style.color = "red";
+            }
+
+            if (remainingSeconds <= 0) {
+                document.getElementById("quizForm").submit();
+                return;
+            }
+
+            remainingSeconds--;
+        }
+
+        updateTimer();
+
+        setInterval(updateTimer, 1000);
+    }
+</script>
 </body>
 </html>
