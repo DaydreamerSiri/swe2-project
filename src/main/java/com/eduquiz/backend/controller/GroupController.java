@@ -49,6 +49,15 @@ public class GroupController {
             return true;
         }
 
+        private boolean isTeacher(Model model) {
+            User loggedUser = (User) model.getAttribute("user");
+            return loggedUser != null && loggedUser.getRole() == User.Role.TEACHER;
+        }
+
+        private boolean isBlank(String value) {
+            return value == null || value.trim().isEmpty();
+        }
+
     @GetMapping("/homepage-t")
     public String showAllGroups(HttpSession session, Model model) {
         if (!addLoggedInUserToModel(session, model)) {
@@ -119,6 +128,107 @@ public class GroupController {
 
         assert loggedUser != null;
         return loggedUser.getRole() == User.Role.TEACHER ? "pages/grouppage-t" : "pages/grouppage-s";
+    }
+
+    @GetMapping("/grouppage-t/{groupId}/edit-name")
+    public String showEditGroupName(@PathVariable("groupId") Integer groupId, Model model, HttpSession session) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+        if (!isTeacher(model)) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new IllegalArgumentException("Gruppe nicht gefunden"));
+        model.addAttribute("group", group);
+        return "pages/editGroupName";
+    }
+
+    @Transactional
+    @PostMapping("/grouppage-t/{groupId}/edit-name")
+    public String updateGroupName(
+            @PathVariable("groupId") Integer groupId,
+            @RequestParam("groupName") String groupName,
+            Model model,
+            HttpSession session
+    ) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+        if (!isTeacher(model)) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new IllegalArgumentException("Gruppe nicht gefunden"));
+
+        if (isBlank(groupName)) {
+            model.addAttribute("group", group);
+            model.addAttribute("error", "Der Gruppenname darf nicht leer sein.");
+            return "pages/editGroupName";
+        }
+
+        group.setGroupName(groupName.trim());
+        groupRepository.save(group);
+        return "redirect:/grouppage-t/" + groupId;
+    }
+
+    @GetMapping("/grouppage-t/{groupId}/edit-info")
+    public String showEditGroupInfo(@PathVariable("groupId") Integer groupId, Model model, HttpSession session) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+        if (!isTeacher(model)) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new IllegalArgumentException("Gruppe nicht gefunden"));
+        model.addAttribute("group", group);
+        return "pages/editGroupInfo";
+    }
+
+    @Transactional
+    @PostMapping("/grouppage-t/{groupId}/edit-info")
+    public String updateGroupInfo(
+            @PathVariable("groupId") Integer groupId,
+            @RequestParam("groupDescription") String groupDescription,
+            @RequestParam("groupNumber") String groupNumber,
+            @RequestParam("groupPassword") String groupPassword,
+            Model model,
+            HttpSession session
+    ) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+        if (!isTeacher(model)) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new IllegalArgumentException("Gruppe nicht gefunden"));
+
+        if (isBlank(groupDescription) || isBlank(groupNumber) || isBlank(groupPassword)) {
+            model.addAttribute("group", group);
+            model.addAttribute("error", "Alle Felder muessen ausgefuellt sein.");
+            return "pages/editGroupInfo";
+        }
+
+        int parsedGroupNumber;
+        try {
+            parsedGroupNumber = Integer.parseInt(groupNumber.trim());
+        } catch (NumberFormatException e) {
+            model.addAttribute("group", group);
+            model.addAttribute("error", "Die Gruppennummer ist ungueltig.");
+            return "pages/editGroupInfo";
+        }
+
+        group.setGroupDescription(groupDescription.trim());
+        group.setGroupNumber(parsedGroupNumber);
+        group.setGroupPassword(groupPassword.trim());
+        groupRepository.save(group);
+        return "redirect:/grouppage-t/" + groupId;
     }
 
     /**

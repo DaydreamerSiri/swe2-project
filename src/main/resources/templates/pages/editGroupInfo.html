@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduQuiz - Gruppeninfo bearbeiten</title>
+    <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
+</head>
+<body>
+<header>
+    <div class="bg-primary-purple py-4 shadow-md">
+        <div class="container mx-auto flex items-center justify-between px-4 relative">
+            <div class="absolute left-4 flex items-center gap-4">
+                <button class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg" th:text="${user.role}">
+                </button>
+            </div>
+
+            <h1 class="text-4xl font-bold text-black mx-auto text-center">
+                EduQuiz
+            </h1>
+
+            <div>
+                <div th:replace="fragments/userDropdown :: userDropdown"></div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-4xl mx-auto mt-8 bg-primary-steelblue rounded-lg p-6 shadow-lg">
+    <div class="bg-misc-gray p-2 py-1 rounded-full mb-3">
+        <div class="flex justify-between items-center">
+            <a th:href="@{/grouppage-t/{groupId}(groupId=${group.groupId})}"
+               class="px-2 py-2 rounded-full shadow bg-primary-lightGray mr-4">
+                <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back" />
+            </a>
+            <h2 class="text-center justify-center text-xl font-bold text-black">Gruppeninfo bearbeiten</h2>
+            <span class="px-3 py-1.5 w-6 h-6"></span>
+        </div>
+    </div>
+
+    <div class="bg-misc-gray p-4 rounded-lg shadow text-black">
+        <form th:action="@{/grouppage-t/{groupId}/edit-info(groupId=${group.groupId})}" method="post"
+              class="flex flex-col items-center">
+            <textarea
+                    class="block rounded-md text-center py-2 px-4 mb-4 w-full text-sm bg-misc-textinput placeholder-black focus:outline-none"
+                    name="groupDescription"
+                    placeholder="Gruppenbeschreibung"
+                    required
+                    th:text="${group.groupDescription}"
+            ></textarea>
+
+            <input
+                    class="block rounded-md text-center py-2 px-4 mb-4 w-full text-sm bg-misc-textinput placeholder-black focus:outline-none"
+                    type="number"
+                    name="groupNumber"
+                    th:value="${group.groupNumber}"
+                    placeholder="Gruppennummer"
+                    required
+            />
+
+            <input
+                    class="block rounded-md text-center py-2 px-4 mb-4 w-full text-sm bg-misc-textinput placeholder-black focus:outline-none"
+                    type="text"
+                    name="groupPassword"
+                    th:value="${group.groupPassword}"
+                    placeholder="Gruppenpasswort"
+                    required
+            />
+
+            <button type="submit"
+                    class="text-center bg-misc-green py-3 px-20 rounded-2xl text-sm font-light mb-3">
+                Speichern
+            </button>
+        </form>
+
+        <p th:if="${error}" th:text="${error}" class="text-center text-red-600 font-bold mt-2"></p>
+    </div>
+</main>
+</body>
+</html>
