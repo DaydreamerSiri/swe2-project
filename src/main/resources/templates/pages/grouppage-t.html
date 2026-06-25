@@ -39,24 +39,26 @@
                 <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back" />
             </a>
             <h2 class="text-center justify-center text-xl font-bold text-black" th:text="${group.groupName}">Gruppe</h2>
-            <button class="bg-transparent px-3 py-1.5 justify-end border-0">
+            <a th:href="@{/grouppage-t/{groupId}/edit-name(groupId=${group.groupId})}"
+               class="bg-transparent px-3 py-1.5 justify-end border-0">
                 <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6" alt="edit-button">
-            </button>
+            </a>
         </div>
     </div>
 
     <div class="bg-misc-gray p-2 py-1 rounded-lg shadow text-black">
         <p class="mt-2 ml-2" th:text="${group.groupDescription}"></p>
         <div class="flex justify-center font-bold space-x-10">
-            <p class="mt-5 mr-5"> Nummer: XXX</p>
-            <p class="mt-5 mr-5"> Passwort: XXX</p>
+            <p class="mt-5 mr-5" th:text="'Nummer: ' + ${group.groupNumber}">Nummer: XXX</p>
+            <p class="mt-5 mr-5" th:text="'Passwort: ' + ${group.groupPassword}">Passwort: XXX</p>
         </div>
     </div>
 
     <div class="flex justify-end items-center">
-        <button class="bg-transparent text-black px-2 py-2 mb-6 border0 mt-[-44px]">
+        <a th:href="@{/grouppage-t/{groupId}/edit-info(groupId=${group.groupId})}"
+           class="bg-transparent text-black px-2 py-2 mb-6 border0 mt-[-44px]">
             <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6" alt="edit-button">
-        </button>
+        </a>
     </div>
 
     <!-- Quizzes Section -->
