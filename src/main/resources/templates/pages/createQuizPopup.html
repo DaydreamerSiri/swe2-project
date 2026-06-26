@@ -8,13 +8,11 @@
     <link rel="stylesheet" crossorigin href="/assets/style-BUIj29x_.css">
 </head>
 <body class="flex justify-center items-center flex-col bg-gray-900">
-<!--Popup Gruppe erstellen-->
 <div class="block rounded-2xl mt-20 bg-misc-gray">
     <div class="py-2 px-20 bg-primary-steelblue rounded-t-2xl">
         <p>Test erstellen</p>
     </div>
 
-    <!-- Form for quiz creation -->
     <form th:action="@{/quiz/create}" method="post" class="flex flex-col items-center mt-1">
         <input type="hidden" name="groupId" th:value="${groupId}" />
 
@@ -40,11 +38,9 @@
                     placeholder="Testbeschreibung"
                     required
             ></textarea>
-            <label for="timeLimitMinutes"
-                   class="block text-sm font-medium text-gray-700 mt-2">
+            <label for="timeLimitMinutes" class="block text-sm font-medium text-gray-700 mt-2">
                 Zeitlimit (Minuten)
             </label>
-
             <input
                     id="timeLimitMinutes"
                     name="timeLimitMinutes"
@@ -52,6 +48,18 @@
                     type="number"
                     min="1"
                     placeholder="z.B. 15"
+                    required
+            />
+            <label for="passingThreshold" class="block text-sm font-medium text-gray-700">
+                Bestehensgrenze
+            </label>
+            <input
+                    id="passingThreshold"
+                    name="passingThreshold"
+                    class="block rounded-md text-center py-1 px-4 mb-4 w-full text-xs font-thin bg-misc-textinput placeholder-black focus:outline-none focus:ring-0"
+                    type="number"
+                    min="0"
+                    placeholder="z. B. 5"
                     required
             />
             <input type="hidden" name="visibility" value="PUBLIC" />
@@ -69,7 +77,7 @@
     <div class="flex flex-col items-center pb-4">
         <a th:href="@{/grouppage-t/{groupId}(groupId=${groupId})}"
            class="block w-3/5 p-3 bg-primary-white text-black rounded-[70px] text-sm font-light mt-4 text-center">
-            Zurück
+            Zurueck
         </a>
     </div>
 </div>

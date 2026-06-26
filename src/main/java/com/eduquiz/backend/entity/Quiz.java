@@ -32,6 +32,8 @@ public class Quiz {
     @OneToMany(mappedBy = "quiz", cascade = CascadeType.ALL)
     private List<QuizQuestion> quizQuestions;
 
+    private Integer passingThreshold;
+
     public int calculateQuizResult() {
 
         return 0;

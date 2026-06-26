@@ -43,4 +43,6 @@ public class QuizResult {
     )
     @Column(name = "quiz_answer_id")
     private List<Integer> selectedAnswerIds = new ArrayList<>();
+
+    private Boolean passed;
 }

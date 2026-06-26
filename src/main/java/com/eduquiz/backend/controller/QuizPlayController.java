@@ -129,6 +129,8 @@ public class QuizPlayController {
             result.setPostQuizStatistic(poststat);
             result.setScore(score);
             result.setSelectedAnswerIds(extractSelectedAnswerIds(quiz, answers));
+            int passingThreshold = quiz.getPassingThreshold() != null ? quiz.getPassingThreshold() : 0;
+            result.setPassed(score >= passingThreshold);
 
             QuizResult savedResult = quizPlayRepository.save(result);
 

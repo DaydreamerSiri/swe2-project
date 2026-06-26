@@ -38,7 +38,8 @@ public class QuizController {
             @RequestParam("quizDescription") String quizDescription,
             @RequestParam("timeLimitMinutes") Integer timeLimitMinutes,
             @RequestParam("groupId") Integer groupId, // Group ID is required
-            @RequestParam(value = "visibility", defaultValue = "PUBLIC") String visibility
+            @RequestParam(value = "visibility", defaultValue = "PUBLIC") String visibility,
+            @RequestParam("passingThreshold") Integer passingThreshold
     ) {
         // Fetch the group
         Group group = groupRepository.findById(groupId)
@@ -50,6 +51,7 @@ public class QuizController {
         quiz.setQuizDescription(quizDescription);
         quiz.setTimeLimitMinutes(timeLimitMinutes);
         quiz.setGroup(group); // Associate the quiz with the group
+        quiz.setPassingThreshold(passingThreshold);
 
         try {
             quiz.setVisibility(Quiz.Visibility.valueOf(visibility.toUpperCase()));

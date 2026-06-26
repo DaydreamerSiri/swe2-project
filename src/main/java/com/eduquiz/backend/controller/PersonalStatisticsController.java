@@ -87,7 +87,8 @@ public class PersonalStatisticsController {
                     }
 
                     resultRow.put("score", scoreText);
-                    resultRow.put("scoreClass", getScoreClass(result.getScore(), totalQuestions));
+                    resultRow.put("passed", isPassed(result, quiz));
+                    resultRow.put("scoreClass", getScoreClass(result, quiz));
                     resultRows.add(resultRow);
                 }
             }
@@ -105,12 +106,17 @@ public class PersonalStatisticsController {
         return "pages/statisticsPage-S";
     }
 
-    private String getScoreClass(double score, int totalQuestions) {
-        if (totalQuestions > 0 && score == totalQuestions) {
-            return "bg-[#83A054]";
+    private boolean isPassed(QuizResult result, Quiz quiz) {
+        if (result.getPassed() != null) {
+            return result.getPassed();
         }
-        if (totalQuestions > 0 && score >= totalQuestions / 2.0) {
-            return "bg-[#FFC300]";
+        int passingThreshold = quiz.getPassingThreshold() != null ? quiz.getPassingThreshold() : 0;
+        return result.getScore() >= passingThreshold;
+    }
+
+    private String getScoreClass(QuizResult result, Quiz quiz) {
+        if (isPassed(result, quiz)) {
+            return "bg-[#83A054]";
         }
         return "bg-[#FF4C4C]";
     }
