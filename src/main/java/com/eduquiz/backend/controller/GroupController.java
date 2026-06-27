@@ -58,6 +58,14 @@ public class GroupController {
             return value == null || value.trim().isEmpty();
         }
 
+        private int generateUniqueGroupNumber() {
+            int groupNumber;
+            do {
+                groupNumber = (int) (Math.random() * 1000);
+            } while (!groupRepository.findAllByGroupNumber(groupNumber).isEmpty());
+            return groupNumber;
+        }
+
     @GetMapping("/homepage-t")
     public String showAllGroups(HttpSession session, Model model) {
         if (!addLoggedInUserToModel(session, model)) {
@@ -98,7 +106,7 @@ public class GroupController {
         group.setGroupName(groupName);
         group.setGroupPassword(groupPassword);
         group.setGroupDescription(groupDescription);
-        group.setGroupNumber((int) (Math.random() * 1000));
+        group.setGroupNumber(generateUniqueGroupNumber());
 
         group.getParticipants().add(userEnsured);
         userEnsured.getGroups().add(group);
@@ -221,6 +229,14 @@ public class GroupController {
         } catch (NumberFormatException e) {
             model.addAttribute("group", group);
             model.addAttribute("error", "Die Gruppennummer ist ungueltig.");
+            return "pages/editGroupInfo";
+        }
+
+        boolean groupNumberAlreadyUsed = groupRepository.findAllByGroupNumber(parsedGroupNumber).stream()
+                .anyMatch(existingGroup -> existingGroup.getGroupId() != groupId);
+        if (groupNumberAlreadyUsed) {
+            model.addAttribute("group", group);
+            model.addAttribute("error", "Die Gruppennummer ist bereits vergeben.");
             return "pages/editGroupInfo";
         }
 
