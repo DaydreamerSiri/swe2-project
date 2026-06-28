@@ -25,6 +25,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import javax.sql.DataSource;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -89,8 +90,8 @@ class QuizResultPersistenceRestartIntegrationTest {
             postQuizStatistic.setQuizResults(new ArrayList<>());
             postQuizStatistic = postQuizStatisticRepository.saveAndFlush(postQuizStatistic);
 
-            QuizResult studentResult = createResult(student, quiz, postQuizStatistic, 8);
-            QuizResult teacherResult = createResult(teacher, quiz, postQuizStatistic, 10);
+            QuizResult studentResult = createResult(student, quiz, postQuizStatistic, 8, List.of(11, 12));
+            QuizResult teacherResult = createResult(teacher, quiz, postQuizStatistic, 10, List.of(21));
             quizResultRepository.saveAndFlush(studentResult);
             quizResultRepository.saveAndFlush(teacherResult);
 
@@ -112,8 +113,8 @@ class QuizResultPersistenceRestartIntegrationTest {
                     .findByQuizIdAndUserId(quizId, teacherId)
                     .orElseThrow();
 
-            assertResult(studentResult, "result-student", User.Role.STUDENT, 8, quizId);
-            assertResult(teacherResult, "result-teacher", User.Role.TEACHER, 10, quizId);
+            assertResult(studentResult, "result-student", User.Role.STUDENT, 8, quizId, List.of(11, 12));
+            assertResult(teacherResult, "result-teacher", User.Role.TEACHER, 10, quizId, List.of(21));
             assertThat(quizResultRepository.findAll()).hasSize(2);
         }
     }
@@ -131,7 +132,8 @@ class QuizResultPersistenceRestartIntegrationTest {
             User user,
             Quiz quiz,
             PostQuizStatistic postQuizStatistic,
-            int score
+            int score,
+            List<Integer> selectedAnswerIds
     ) {
         QuizResult result = new QuizResult();
         result.setUser(user);
@@ -139,6 +141,7 @@ class QuizResultPersistenceRestartIntegrationTest {
         result.setPersonalStatistic(user.getPersonalStatistic());
         result.setPostQuizStatistic(postQuizStatistic);
         result.setScore(score);
+        result.setSelectedAnswerIds(selectedAnswerIds);
         return result;
     }
 
@@ -147,9 +150,11 @@ class QuizResultPersistenceRestartIntegrationTest {
             String expectedUserName,
             User.Role expectedRole,
             int expectedScore,
-            int expectedQuizId
+            int expectedQuizId,
+            List<Integer> expectedSelectedAnswerIds
     ) {
         assertThat(result.getScore()).isEqualTo(expectedScore);
+        assertThat(result.getSelectedAnswerIds()).containsExactlyElementsOf(expectedSelectedAnswerIds);
         assertThat(result.getUser().getName()).isEqualTo(expectedUserName);
         assertThat(result.getUser().getRole()).isEqualTo(expectedRole);
         assertThat(result.getQuiz().getQuizId()).isEqualTo(expectedQuizId);

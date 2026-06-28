@@ -1,23 +1,27 @@
 package com.eduquiz.backend.controller;
 
-import com.eduquiz.backend.entity.User;
-import jakarta.servlet.http.HttpSession;
-import org.springframework.ui.Model;
+import com.eduquiz.backend.entity.Group;
 import com.eduquiz.backend.entity.PersonalStatistic;
-import com.eduquiz.backend.entity.QuizResult;
 import com.eduquiz.backend.entity.Quiz;
+import com.eduquiz.backend.entity.QuizResult;
+import com.eduquiz.backend.entity.User;
+import com.eduquiz.backend.repository.GroupRepository;
 import com.eduquiz.backend.repository.PersonalStatisticRepository;
+import com.eduquiz.backend.repository.QuizRepository;
 import com.eduquiz.backend.repository.QuizResultRepository;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.springframework.transaction.annotation.Transactional;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/statisticsPage-S")
@@ -25,40 +29,81 @@ public class PersonalStatisticsController {
 
     private final PersonalStatisticRepository personalStatisticRepository;
     private final QuizResultRepository quizResultRepository;
+    private final QuizRepository quizRepository;
+    private final GroupRepository groupRepository;
 
-    public PersonalStatisticsController(PersonalStatisticRepository personalStatisticRepository,
-                                        QuizResultRepository quizResultRepository) {
+    public PersonalStatisticsController(
+            PersonalStatisticRepository personalStatisticRepository,
+            QuizResultRepository quizResultRepository,
+            QuizRepository quizRepository,
+            GroupRepository groupRepository
+    ) {
         this.personalStatisticRepository = personalStatisticRepository;
         this.quizResultRepository = quizResultRepository;
+        this.quizRepository = quizRepository;
+        this.groupRepository = groupRepository;
     }
 
-    @GetMapping("/user/{userId}")
+    @GetMapping("/group/{groupId}")
     @Transactional
-    public String getPersonalStatistics(@PathVariable int userId, Model model, HttpSession session) {
+    public String getPersonalStatistics(@PathVariable int groupId, Model model, HttpSession session) {
         User loggedInUser = (User) session.getAttribute("loggedInUser");
+        if (loggedInUser == null) {
+            return "redirect:/?error=unauthorized";
+        }
 
-        // Persönliche Statistik abrufen
-        PersonalStatistic personalStatistic = personalStatisticRepository.findByUser_UserId(userId);
+        Optional<Group> groupOptional = groupRepository.findById(groupId);
+        if (groupOptional.isEmpty()) {
+            throw new RuntimeException("Gruppe mit ID " + groupId + " wurde nicht gefunden.");
+        }
+        Group group = groupOptional.get();
+
+        PersonalStatistic personalStatistic =
+                personalStatisticRepository.findByUser_UserId(loggedInUser.getUserId());
         if (personalStatistic == null) {
-            throw new RuntimeException("Keine Statistik für Benutzer mit ID " + userId + " gefunden.");
+            throw new RuntimeException(
+                    "Keine Statistik fuer Benutzer mit ID " + loggedInUser.getUserId() + " gefunden."
+            );
         }
 
-        // Quiz-Ergebnisse abrufen
-        List<QuizResult> quizResults = quizResultRepository.findByPersonalStatistic(personalStatistic);
+        List<QuizResult> personalResults = quizResultRepository.findByPersonalStatistic(personalStatistic);
+        List<Quiz> quizzes = quizRepository.findByGroup_GroupId(groupId);
+        List<Map<String, Object>> quizStatistics = new ArrayList<>();
 
-        // Gesamtfragen pro Quiz berechnen
-        Map<Integer, Integer> gesamtfragenMap = new HashMap<>();
-        for (QuizResult result : quizResults) {
-            Quiz quiz = result.getQuiz();
-            if (quiz != null) {
-                gesamtfragenMap.put(quiz.getQuizId(), quiz.getQuizQuestions().size());
+        for (Quiz quiz : quizzes) {
+            int totalQuestions = quiz.getQuizQuestions() != null ? quiz.getQuizQuestions().size() : 0;
+            List<Map<String, Object>> resultRows = new ArrayList<>();
+
+            for (QuizResult result : personalResults) {
+                if (result.getQuiz() != null && result.getQuiz().getQuizId() == quiz.getQuizId()) {
+                    Map<String, Object> resultRow = new HashMap<>();
+                    resultRow.put("resultId", result.getQuizResultId());
+                    resultRow.put("score", result.getScore() + " / " + totalQuestions);
+                    resultRow.put("scoreClass", getScoreClass(result.getScore(), totalQuestions));
+                    resultRows.add(resultRow);
+                }
             }
+
+            Map<String, Object> quizStatistic = new HashMap<>();
+            quizStatistic.put("quizName", quiz.getQuizName());
+            quizStatistic.put("quizResult", resultRows);
+            quizStatistics.add(quizStatistic);
         }
 
-        model.addAttribute("quizResults", quizResults);
-        model.addAttribute("gesamtfragen", gesamtfragenMap); // Map mit Quiz-ID und Gesamtfragen
+        model.addAttribute("quizzes", quizStatistics);
         model.addAttribute("userName", personalStatistic.getUser().getName());
         model.addAttribute("user", loggedInUser);
+        model.addAttribute("group", group);
         return "pages/statisticsPage-S";
+    }
+
+    private String getScoreClass(int score, int totalQuestions) {
+        if (totalQuestions > 0 && score == totalQuestions) {
+            return "bg-[#83A054]";
+        }
+        if (totalQuestions > 0 && score >= totalQuestions / 2.0) {
+            return "bg-[#FFC300]";
+        }
+        return "bg-[#FF4C4C]";
     }
 }

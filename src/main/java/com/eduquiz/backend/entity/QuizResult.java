@@ -3,6 +3,9 @@ package com.eduquiz.backend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "quiz_result")
 @Data
@@ -32,4 +35,12 @@ public class QuizResult {
     private PostQuizStatistic postQuizStatistic;
 
     private int score;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "quiz_result_selected_answer",
+            joinColumns = @JoinColumn(name = "quiz_result_id")
+    )
+    @Column(name = "quiz_answer_id")
+    private List<Integer> selectedAnswerIds = new ArrayList<>();
 }

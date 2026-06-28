@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 import org.springframework.util.MultiValueMap;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 @Controller
@@ -125,21 +128,48 @@ public class QuizPlayController {
             result.setPersonalStatistic(loggedInUser.getPersonalStatistic());
             result.setPostQuizStatistic(poststat);
             result.setScore(score);
+            result.setSelectedAnswerIds(extractSelectedAnswerIds(quiz, answers));
 
-            quizPlayRepository.save(result);
+            QuizResult savedResult = quizPlayRepository.save(result);
 
-            model.addAttribute("result", result);
-            model.addAttribute("user", loggedInUser);
-            model.addAttribute("group", group);
-            if (loggedInUser.getRole() == User.Role.TEACHER) {
-                return "redirect:/grouppage-t/" + group.getGroupId(); // Weiterleitung für Lehrer
-            } else {
-                return "redirect:/grouppage-s/" + group.getGroupId(); // Weiterleitung für Studenten
-            } // Page showing the quiz results (update as necessary)
+            return "redirect:/quizplay/result/" + savedResult.getQuizResultId();
         } else {
             model.addAttribute("error", "Quiz not found");
             return "error"; // Show an error page
         }
+    }
+
+    @GetMapping("/result/{resultId}")
+    @Transactional
+    public String openResult(@PathVariable("resultId") int resultId, Model model, HttpSession session) {
+        User loggedInUser = (User) session.getAttribute("loggedInUser");
+        if (loggedInUser == null) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        Optional<QuizResult> resultOptional = quizPlayRepository.findById(resultId);
+        if (resultOptional.isEmpty()) {
+            model.addAttribute("error", "Ergebnis nicht gefunden");
+            return "error";
+        }
+
+        QuizResult result = resultOptional.get();
+        Quiz quiz = result.getQuiz();
+        Group group = quiz.getGroup();
+
+        if (loggedInUser.getRole() == User.Role.STUDENT
+                && result.getUser().getUserId() != loggedInUser.getUserId()) {
+            return "redirect:/?error=unauthorizedRole";
+        }
+
+        model.addAttribute("result", result);
+        model.addAttribute("user", loggedInUser);
+        model.addAttribute("group", group);
+        model.addAttribute("quiz", quiz);
+        model.addAttribute("totalQuestions", quiz.getQuizQuestions().size());
+        model.addAttribute("questionResults", buildQuestionResults(quiz, result.getSelectedAnswerIds()));
+
+        return "pages/quizResult";
     }
 
     /**
@@ -159,9 +189,6 @@ public class QuizPlayController {
                         .filter(QuizAnswer::isCorrect)
                         .map(answer -> String.valueOf(answer.getQuizAnswerId()))
                         .collect(Collectors.toSet());
-                for (QuizAnswer answer : question.getQuizAnswers()) {
-                    answer.setUserAnswer(selectedSet.contains(String.valueOf(answer.getQuizAnswerId())));
-                }
                 if (selectedSet.equals(correctSet)) {
                     score++;
                 }
@@ -169,5 +196,70 @@ public class QuizPlayController {
         }
 
         return score;
+    }
+
+    private List<Integer> extractSelectedAnswerIds(Quiz quiz, MultiValueMap<String, String> answers) {
+        List<Integer> selectedAnswerIds = new ArrayList<>();
+
+        for (QuizQuestion question : quiz.getQuizQuestions()) {
+            List<String> selectedQuestionAnswers = answers.get(String.valueOf(question.getQuizQuestionId()));
+            if (selectedQuestionAnswers != null) {
+                for (String answerId : selectedQuestionAnswers) {
+                    selectedAnswerIds.add(Integer.parseInt(answerId));
+                }
+            }
+        }
+
+        return selectedAnswerIds;
+    }
+
+    private List<Map<String, Object>> buildQuestionResults(Quiz quiz, List<Integer> selectedAnswerIds) {
+        if (selectedAnswerIds == null) {
+            selectedAnswerIds = new ArrayList<>();
+        }
+        Set<Integer> selectedAnswerIdSet = selectedAnswerIds.stream().collect(Collectors.toSet());
+        List<Map<String, Object>> questionResults = new ArrayList<>();
+
+        for (QuizQuestion question : quiz.getQuizQuestions()) {
+            List<Map<String, Object>> answerResults = new ArrayList<>();
+            List<String> correctAnswers = new ArrayList<>();
+
+            for (QuizAnswer answer : question.getQuizAnswers()) {
+                boolean selected = selectedAnswerIdSet.contains(answer.getQuizAnswerId());
+                boolean correct = answer.isCorrect();
+
+                Map<String, Object> answerResult = new HashMap<>();
+                answerResult.put("text", answer.getAnswerText());
+                answerResult.put("selected", selected);
+                answerResult.put("correct", correct);
+                answerResult.put("cssClass", getAnswerCssClass(selected, correct));
+                answerResults.add(answerResult);
+
+                if (correct) {
+                    correctAnswers.add(answer.getAnswerText());
+                }
+            }
+
+            Map<String, Object> questionResult = new HashMap<>();
+            questionResult.put("text", question.getQuestionText());
+            questionResult.put("answers", answerResults);
+            questionResult.put("correctAnswers", correctAnswers);
+            questionResults.add(questionResult);
+        }
+
+        return questionResults;
+    }
+
+    private String getAnswerCssClass(boolean selected, boolean correct) {
+        if (selected && correct) {
+            return "bg-[#83A054] text-white";
+        }
+        if (selected) {
+            return "bg-[#FF4C4C] text-white";
+        }
+        if (correct) {
+            return "bg-[#FFC300] text-black";
+        }
+        return "bg-[#A9A9A9] text-black";
     }
 }
