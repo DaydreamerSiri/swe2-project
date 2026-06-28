@@ -11,8 +11,7 @@
     <div class="bg-primary-purple py-4 shadow-md">
         <div class="container mx-auto flex items-center justify-between px-4 relative">
             <div class="absolute left-4 flex items-center gap-4">
-                <button class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg" th:text="${user.role}">
-                </button>
+                <span class="bg-white text-black px-6 py-2 rounded-full shadow" th:text="${user.role}"></span>
             </div>
 
             <h1 class="text-4xl font-bold text-black mx-auto text-center">
@@ -42,14 +41,17 @@
         <form th:action="@{/grouppage-t/{groupId}/edit-info(groupId=${group.groupId})}" method="post"
               class="flex flex-col items-center">
             <textarea
+                    id="groupDescription"
                     class="block rounded-md text-center py-2 px-4 mb-4 w-full text-sm bg-misc-textinput placeholder-black focus:outline-none"
                     name="groupDescription"
                     placeholder="Gruppenbeschreibung"
                     required
                     th:text="${group.groupDescription}"
             ></textarea>
+            <label for="groupDescription" style="position:absolute; width:1px; height:1px; overflow:hidden;">Gruppenbeschreibung</label>
 
             <input
+                    id="groupNumber"
                     class="block rounded-md text-center py-2 px-4 mb-4 w-full text-sm bg-misc-textinput placeholder-black focus:outline-none"
                     type="number"
                     name="groupNumber"
@@ -57,8 +59,10 @@
                     placeholder="Gruppennummer"
                     required
             />
+            <label for="groupNumber" style="position:absolute; width:1px; height:1px; overflow:hidden;">Gruppennummer</label>
 
             <input
+                    id="groupPassword"
                     class="block rounded-md text-center py-2 px-4 mb-4 w-full text-sm bg-misc-textinput placeholder-black focus:outline-none"
                     type="text"
                     name="groupPassword"
@@ -66,6 +70,7 @@
                     placeholder="Gruppenpasswort"
                     required
             />
+            <label for="groupPassword" style="position:absolute; width:1px; height:1px; overflow:hidden;">Gruppenpasswort</label>
 
             <button type="submit"
                     class="text-center bg-misc-green py-3 px-20 rounded-2xl text-sm font-light mb-3">

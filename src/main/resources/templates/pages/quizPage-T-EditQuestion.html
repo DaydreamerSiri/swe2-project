@@ -11,8 +11,7 @@
     <div class="bg-primary-purple py-4 shadow-md">
         <div class="container mx-auto flex items-center justify-between px-4 relative">
             <div class="absolute left-4 flex items-center gap-4">
-                <button class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg"
-                        th:text="${user.role}"></button>
+                <span class="bg-white text-black px-6 py-2 rounded-full shadow" th:text="${user.role}"></span>
             </div>
             <h1 class="text-4xl font-bold text-black mx-auto text-center">EduQuiz</h1>
             <div th:replace="fragments/userDropdown :: userDropdown"></div>

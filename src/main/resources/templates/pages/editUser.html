@@ -8,7 +8,18 @@
 </head>
 <body class="flex flex-col items-center min-h-screen">
 <header class="w-full">
-    <div class="bg-primary-purple py-4 shadow-md m-auto">
+    <div class="relative bg-primary-purple p-4 shadow-md m-auto">
+        <a th:if="${user.role.name() == 'TEACHER'}"
+           th:href="@{/homepage-t}"
+           class="absolute left-4 top-1/2 -translate-y-1/2 px-2 py-2 rounded-full shadow bg-primary-lightGray">
+            <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back"/>
+        </a>
+        <a th:if="${user.role.name() != 'TEACHER'}"
+           th:href="@{/homepage-s}"
+           class="absolute left-4 top-1/2 -translate-y-1/2 px-2 py-2 rounded-full shadow bg-primary-lightGray">
+            <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back"/>
+        </a>
+
         <h1 class="text-4xl text-black font-bold text-center">
             EduQuiz
         </h1>
@@ -24,22 +35,18 @@
 
     <!-- Username section -->
     <div class="bg-misc-gray rounded-lg p-5 mb-6">
-        <div class="flex justify-between items-center mb-4">
-            <a th:href="${user.role.name() == 'TEACHER'} ? @{/homepage-t} : @{/homepage-s}"
-               class="px-2 py-2 rounded-full shadow bg-primary-lightGray mr-4">
-                <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back"/>
-            </a>
-            <h2 class="text-lg font-bold text-black flex-1">Benutzername ändern</h2>
-        </div>
+        <h2 class="text-lg font-bold text-black mb-4">Benutzername ändern</h2>
 
         <form th:action="@{/updateUsername}" method="post" class="flex flex-col items-center">
             <input
+                    id="username"
                     type="text"
                     name="username"
                     placeholder="Neuer Benutzername"
                     class="w-full p-3 mb-4 border border-gray-300 rounded-md text-base"
                     required
             />
+            <label for="username" style="position:absolute; width:1px; height:1px; overflow:hidden;">Neuer Benutzername</label>
 
             <button
                     type="submit"
@@ -64,28 +71,34 @@
 
         <form th:action="@{/updatePassword}" method="post" class="flex flex-col items-center">
             <input
+                    id="oldPassword"
                     type="password"
                     name="oldPassword"
                     placeholder="Altes Passwort"
                     class="w-full p-3 mb-4 border border-gray-300 rounded-md text-base"
                     required
             />
+            <label for="oldPassword" style="position:absolute; width:1px; height:1px; overflow:hidden;">Altes Passwort</label>
 
             <input
+                    id="newPassword"
                     type="password"
                     name="newPassword"
                     placeholder="Neues Passwort"
                     class="w-full p-3 mb-4 border border-gray-300 rounded-md text-base"
                     required
             />
+            <label for="newPassword" style="position:absolute; width:1px; height:1px; overflow:hidden;">Neues Passwort</label>
 
             <input
+                    id="repeatPassword"
                     type="password"
                     name="repeatPassword"
-                    placeholder="Neues Passwort wiederholen"
+                    placeholder="Passwort wiederholen"
                     class="w-full p-3 mb-4 border border-gray-300 rounded-md text-base"
                     required
             />
+            <label for="repeatPassword" style="position:absolute; width:1px; height:1px; overflow:hidden;">Neues Passwort wiederholen</label>
 
             <button
                     type="submit"

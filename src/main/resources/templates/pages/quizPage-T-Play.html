@@ -13,10 +13,7 @@
         <div class="container mx-auto flex items-center justify-between px-4 relative">
             <!-- Left Section -->
             <div class="absolute left-4 flex items-center gap-4">
-                <button
-                        class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg"
-                        th:text="${user.role}">
-                </button>
+                <span class="bg-white text-black px-6 py-2 rounded-full shadow" th:text="${user.role}"></span>
             </div>
 
             <!-- Center Section -->
@@ -52,7 +49,7 @@
         </div>
         <div class="text-center text-2xl font-bold mb-8">
             Verbleibende Zeit:
-            <span id="timer"></span>
+            <span id="timer" th:data-time-limit-minutes="${quiz.timeLimitMinutes}"></span>
         </div>
 
         <!-- Questions and Answers Section -->
@@ -112,14 +109,14 @@
         </div>
     </div>
 </form>
-<script th:inline="javascript">
-    let timeLimitMinutes =
-        [[${quiz.timeLimitMinutes}]];
-
+<script>
     const timerElement =
         document.getElementById("timer");
 
-    if (timeLimitMinutes == null) {
+    const timeLimitMinutes =
+        Number.parseInt(timerElement.dataset.timeLimitMinutes, 10);
+
+    if (Number.isNaN(timeLimitMinutes)) {
 
         timerElement.textContent = "Kein Zeitlimit"; //// Ältere Quizze vor dem Zeitlimit-Feature besitzen kein Zeitlimit.
 
