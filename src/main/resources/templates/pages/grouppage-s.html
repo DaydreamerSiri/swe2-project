@@ -15,11 +15,7 @@
         <div class="container mx-auto flex items-center justify-between px-4 relative">
             <!-- Left Section -->
             <div class="absolute left-4 flex items-center gap-4">
-                <button
-                        class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg"
-                        th:text="${user.role}"
-                >
-                </button>
+                <span class="bg-white text-black px-6 py-2 rounded-full shadow" th:text="${user.role}"></span>
             </div>
 
             <!-- Center Section -->
@@ -49,9 +45,7 @@
                 <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back"/>
             </a>
             <h2 class="text-center justify-center text-xl font-bold text-black" th:text="${group.groupName}">Gruppe</h2>
-            <button class="bg-transparent px-3 py-1.5 justify-end  border-0">
-                <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6" alt="edit-button">
-            </button>
+            <div class="w-8"></div>
         </div>
     </div>
 
@@ -65,18 +59,12 @@
         </div>
     </div>
 
-    <!---BG-button--->
-    <div class="flex justify-end items-center">
-        <button class="bg-transparent text-black px-2 py-2   mb-6 border0 mt-[-44px]">
-            <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6" alt="edit-button">
-
-        </button>
-    </div>
-
     <!-- Die Iteration für Quizzes einer Gruppe-->
+    <div class="flex justify-between items-start mt-6" style="gap: 1.5rem; flex-wrap: wrap;">
+        <div style="flex: 1 1 320px;">
     <div class="">
         <div th:each="quiz: ${quizzes}"
-             class=" flex flex-row m-[430px] mb-40 mt-[-0px] ml-[-0px]  bg-[#D5D5D5] p-2 rounded-lg shadow justify-between items-center border-r-4">
+             class=" flex flex-row mb-4 bg-[#D5D5D5] p-2 rounded-lg shadow justify-between items-center border-r-4">
             <div class="flex items-center">
                 <a th:href="@{/quizplay/student/{quizId}(quizId=${quiz.quizId})}"
                    class="bg-primary-accent text-white px-4 py-2 rounded-lg shadow font-bold">
@@ -86,14 +74,16 @@
             </div>
         </div>
     </div>
+        </div>
 
 
     <!---Box7, GGa-button --->
-    <div class="flex justify-end items-center">
+    <div class="flex justify-end items-center" style="flex: 0 0 300px;">
         <a th:href="@{/statisticsPage-S/user/{userId}(userId=${user.userId})}"
-           class=" flex flex-row-revers items-center bg-primary-white w-[300px] h-[250px] rounded-lg font-bold border-2 border-black shadow mb-10 text-center mt-[-200px] mr-4  ">
+           class="flex items-center bg-primary-white w-[300px] h-[250px] rounded-lg font-bold border-2 border-black shadow mb-10 text-center">
             <span class="text-lg font-bold text-primary-darkGray">Eigenstatistik der Gruppe anzeigen</span>
         </a>
+    </div>
     </div>
 
 </main>

@@ -15,11 +15,7 @@
             <div class="container mx-auto flex items-center justify-between px-4 relative">
                 <!-- Left Section -->
                 <div class="absolute left-4 flex items-center gap-4">
-                    <button
-                            class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg"
-                            th:text="${user.role}"
-                    >
-                    </button>
+                    <span class="bg-white text-black px-6 py-2 rounded-full shadow" th:text="${user.role}"></span>
                 </div>
 
                 <!-- Center Section -->
@@ -45,10 +41,7 @@
           <h2 class="text-4xl text-center font-bold" th:text="${quiz.quizName}">
             Test 1
           </h2>
-         <button class="absolute right-9 bottom-1 bg-transparent px-2 py-4  text-black hover:scale-105 border-0 mt-5 w-10">
-          <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6 " alt="edit-button">
-         </button>
-       </div>
+        </div>
       </div>
     
       <!--Beschreibung-mit-beschrebigung-bearbeiten-->
@@ -56,9 +49,6 @@
         <p class="flex-1" th:text="${quiz.quizDescription}">
           Testbeschreibung
         </p>
-        <button class="absolute right-10 top-12 bg-transparent text-black px-4 py-2 hover:scale-105 border-black border-0 mt-10">
-          <img src="/image/edit-button-D9IN_mRj.png" class="w-6 h-6 " alt="edit-button">
-        </button>
       </div>
 
       <div th:if="${#lists.isEmpty(questions)}"

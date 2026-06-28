@@ -13,10 +13,7 @@
         <div class="container mx-auto flex items-center justify-between px-4 relative">
             <!-- Left Section -->
             <div class="absolute left-4 flex items-center gap-4">
-                <button
-                        class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg"
-                        th:text="${user.role}">
-                </button>
+                <span class="bg-white text-black px-6 py-2 rounded-full shadow" th:text="${user.role}"></span>
             </div>
 
             <!-- Center Section -->
@@ -58,8 +55,9 @@
             <input type="hidden" name="quizId" th:value="${quiz.quizId}" />
 
             <div>
-                <label class="font-bold block mb-2">Fragetext</label>
+                <label for="questionText" class="font-bold block mb-2">Fragetext</label>
                 <input
+                        id="questionText"
                         type="text"
                         name="questionText"
                         placeholder="Frage eingeben"
@@ -68,8 +66,9 @@
             </div>
 
             <div>
-                <label class="font-bold block mb-2">Antwort 1</label>
+                <label for="answer1" class="font-bold block mb-2">Antwort 1</label>
                 <input
+                        id="answer1"
                         type="text"
                         name="answer1"
                         placeholder="Antwort 1"
@@ -78,8 +77,9 @@
             </div>
 
             <div>
-                <label class="font-bold block mb-2">Antwort 2</label>
+                <label for="answer2" class="font-bold block mb-2">Antwort 2</label>
                 <input
+                        id="answer2"
                         type="text"
                         name="answer2"
                         placeholder="Antwort 2"
@@ -88,8 +88,9 @@
             </div>
 
             <div>
-                <label class="font-bold block mb-2">Antwort 3</label>
+                <label for="answer3" class="font-bold block mb-2">Antwort 3</label>
                 <input
+                        id="answer3"
                         type="text"
                         name="answer3"
                         placeholder="Antwort 3"
@@ -98,8 +99,9 @@
             </div>
 
             <div>
-                <label class="font-bold block mb-2">Antwort 4</label>
+                <label for="answer4" class="font-bold block mb-2">Antwort 4</label>
                 <input
+                        id="answer4"
                         type="text"
                         name="answer4"
                         placeholder="Antwort 4"
@@ -108,7 +110,7 @@
             </div>
 
             <div>
-                <label class="font-bold block mb-2">Fragetyp</label>
+                <label for="questionTypeSelect" class="font-bold block mb-2">Fragetyp</label>
                 <select id="questionTypeSelect" name="questionType" class="w-full p-3 rounded-lg border border-gray-300" required>
                     <option value="SINGLE_CHOICE">Single Choice</option>
                     <option value="MULTIPLE_CHOICE">Multiple Choice</option>
@@ -116,26 +118,26 @@
             </div>
 
             <div>
-                <label class="font-bold block mb-2">Korrekte Antwort/en auswählen</label>
+                <p class="font-bold block mb-2">Korrekte Antwort/en auswählen</p>
 
                 <div class="flex items-center gap-3 mb-2">
-                    <input class="correct-answer-input" type="radio" name="correctAnswers" value="1">
-                    <span>Antwort 1 ist korrekt</span>
+                    <input id="correctAnswer1" class="correct-answer-input" type="radio" name="correctAnswers" value="1">
+                    <label for="correctAnswer1">Antwort 1 ist korrekt</label>
                 </div>
 
                 <div class="flex items-center gap-3 mb-2">
-                    <input class="correct-answer-input" type="radio" name="correctAnswers" value="2">
-                    <span>Antwort 2 ist korrekt</span>
+                    <input id="correctAnswer2" class="correct-answer-input" type="radio" name="correctAnswers" value="2">
+                    <label for="correctAnswer2">Antwort 2 ist korrekt</label>
                 </div>
 
                 <div class="flex items-center gap-3 mb-2">
-                    <input class="correct-answer-input" type="radio" name="correctAnswers" value="3">
-                    <span>Antwort 3 ist korrekt</span>
+                    <input id="correctAnswer3" class="correct-answer-input" type="radio" name="correctAnswers" value="3">
+                    <label for="correctAnswer3">Antwort 3 ist korrekt</label>
                 </div>
 
                 <div class="flex items-center gap-3 mb-2">
-                    <input class="correct-answer-input" type="radio" name="correctAnswers" value="4">
-                    <span>Antwort 4 ist korrekt</span>
+                    <input id="correctAnswer4" class="correct-answer-input" type="radio" name="correctAnswers" value="4">
+                    <label for="correctAnswer4">Antwort 4 ist korrekt</label>
                 </div>
             </div>
 

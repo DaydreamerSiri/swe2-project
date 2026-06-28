@@ -11,8 +11,7 @@
     <div class="bg-primary-purple py-4 shadow-md">
         <div class="container mx-auto flex items-center justify-between px-4 relative">
             <div class="absolute left-4 flex items-center gap-4">
-                <button class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg" th:text="${user.role}">
-                </button>
+                <span class="bg-white text-black px-6 py-2 rounded-full shadow" th:text="${user.role}"></span>
             </div>
 
             <h1 class="text-4xl font-bold text-black mx-auto text-center">
@@ -42,6 +41,7 @@
         <form th:action="@{/grouppage-t/{groupId}/edit-name(groupId=${group.groupId})}" method="post"
               class="flex flex-col items-center">
             <input
+                    id="groupName"
                     class="block rounded-md text-center py-2 px-4 mb-4 w-full text-sm bg-misc-textinput placeholder-black focus:outline-none"
                     type="text"
                     name="groupName"
@@ -49,6 +49,7 @@
                     placeholder="Gruppenname"
                     required
             />
+            <label for="groupName" style="position:absolute; width:1px; height:1px; overflow:hidden;">Gruppenname</label>
 
             <button type="submit"
                     class="text-center bg-misc-green py-3 px-20 rounded-2xl text-sm font-light mb-3">

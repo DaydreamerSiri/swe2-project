@@ -14,8 +14,7 @@
         <div class="container mx-auto flex items-center justify-between px-4 relative">
             <!-- Left Section -->
             <div class="absolute left-4 flex items-center gap-4">
-                <button class="bg-white text-black px-6 py-2 rounded-full shadow hover:shadow-lg" th:text="${user.role}">
-                </button>
+                <span class="bg-white text-black px-6 py-2 rounded-full shadow" th:text="${user.role}"></span>
             </div>
 
             <!-- Center Section -->
@@ -61,10 +60,12 @@
         </a>
     </div>
 
+    <div class="flex justify-between items-start mt-6" style="gap: 1.5rem; flex-wrap: wrap;">
+        <div style="flex: 1 1 320px;">
     <!-- Quizzes Section -->
     <div>
         <div th:each="quiz: ${quizzes}"
-             class="flex flex-row m-[430px] mb-40 mt-[-0px] ml-[-0px] bg-[#D5D5D5] p-2 rounded-lg shadow justify-between items-center border-r-4">
+             class="flex flex-row mb-4 bg-[#D5D5D5] p-2 rounded-lg shadow justify-between items-center border-r-4">
             <div class="flex items-center">
                 <!-- "Testen" Button -->
                 <a th:href="@{/quizplay/teacher/{quizId}(quizId=${quiz.quizId})}"
@@ -83,8 +84,8 @@
         </div>
     </div>
 
-    <div class="text-center mt-6">
-        <button class="bg-primary-white text-black font-bold px-6 py-3 rounded-lg shadow-lg flex items-center justify-center space-x-2 mt-[420px]">
+    <div class="text-center">
+        <button class="bg-primary-white text-black font-bold px-6 py-3 rounded-lg shadow-lg flex items-center justify-center space-x-2">
             <a class="flex items-center" th:href="@{/createQuizPopup(groupId=${group.groupId})}">
                 <span class="w-[15rem]">Neuen Test erstellen</span>
                 <img src="/image/plus-CLPfAFvQ.png" class="w-8 h-8" alt="addieren">
@@ -92,11 +93,14 @@
         </button>
     </div>
 
-    <div class="flex justify-end items-center">
+        </div>
+
+    <div class="flex justify-end items-center" style="flex: 0 0 300px;">
         <a th:href="@{/statisticsPage-T/group/{groupId}(groupId=${group.groupId})}"
-           class=" flex flex-row-revers items-center bg-primary-white w-[300px] h-[250px] rounded-lg font-bold border-2 border-black shadow mb-10 text-center mt-[-200px] mr-4  ">
+           class="flex items-center bg-primary-white w-[300px] h-[250px] rounded-lg font-bold border-2 border-black shadow mb-10 text-center">
             <span class="text-lg font-bold text-primary-darkGray">Gesamtstatistik der Gruppe anzeigen</span>
         </a>
+    </div>
     </div>
 </main>
 </body>
