@@ -9,6 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -81,6 +82,32 @@ public class StudentController {
             model.addAttribute("error", "Benutzer nicht gefunden.");
             return "pages/popUpJoinGroup";
         }
+
+        return "redirect:/homepage-s";
+    }
+
+
+    @PostMapping("/groups/{id}/leave")
+    @Transactional
+    public String leaveGroup(@PathVariable("id") Integer groupId, HttpSession session, Model model) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        User loggedInUser = (User) session.getAttribute("loggedInUser");
+        if (loggedInUser.getRole() != User.Role.STUDENT) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        Optional<User> currentUserOpt = userRepository.findByIdWithGroups(loggedInUser.getUserId());
+        if (currentUserOpt.isEmpty()) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        User currentUser = currentUserOpt.get();
+        currentUser.getGroups().removeIf(group -> group.getGroupId() == groupId);
+        userRepository.save(currentUser);
+        session.setAttribute("loggedInUser", currentUser);
 
         return "redirect:/homepage-s";
     }
