@@ -23,12 +23,10 @@ public class InitDB implements CommandLineRunner {
     private final QuizAnswerRepository quizAnswerRepository;
     private final GroupStatisticRepository groupStatisticRepository;
     private final PostQuizStatisticRepository postQuizStatisticRepository;
-    private final QuizResultRepository quizResultRepository;
 
     public InitDB(GroupRepository groupRepository, UserRepository userRepository, QuizRepository quizRepository,
                   QuizQuestionRepository quizQuestionRepository, QuizAnswerRepository quizAnswerRepository,
-                  GroupStatisticRepository groupStatisticRepository, PostQuizStatisticRepository postQuizStatisticRepository,
-                  QuizResultRepository quizResultRepository) {
+                  GroupStatisticRepository groupStatisticRepository, PostQuizStatisticRepository postQuizStatisticRepository) {
         this.groupRepository = groupRepository;
         this.userRepository = userRepository;
         this.quizRepository = quizRepository;
@@ -36,7 +34,6 @@ public class InitDB implements CommandLineRunner {
         this.quizAnswerRepository = quizAnswerRepository;
         this.groupStatisticRepository = groupStatisticRepository;
         this.postQuizStatisticRepository = postQuizStatisticRepository;
-        this.quizResultRepository = quizResultRepository;
     }
 
     @Override
@@ -344,23 +341,6 @@ public class InitDB implements CommandLineRunner {
         postStat1.setGroupStatistic(stat1);
 
         postQuizStatisticRepository.save(postStat1);
-
-        QuizResult result1 = new QuizResult();
-        result1.setUser(user1);
-        result1.setQuiz(quiz1);
-        result1.setPersonalStatistic(user1.getPersonalStatistic());
-        result1.setPostQuizStatistic(postStat1);
-        result1.setScore(10);
-
-        QuizResult result2 = new QuizResult();
-        result2.setUser(admin);
-        result2.setQuiz(quiz1);
-        result2.setPersonalStatistic(adminStud.getPersonalStatistic());
-        result2.setPostQuizStatistic(postStat1);
-        result2.setScore(10);
-        quizResultRepository.save(result2);
-
-        quizResultRepository.save(result1);
 
         System.out.println("Datenbank initialisiert.");
     }
