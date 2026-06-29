@@ -39,7 +39,8 @@ public class QuizController {
             @RequestParam("timeLimitMinutes") Integer timeLimitMinutes,
             @RequestParam("groupId") Integer groupId, // Group ID is required
             @RequestParam(value = "visibility", defaultValue = "PUBLIC") String visibility,
-            @RequestParam("passingThreshold") Integer passingThreshold
+            @RequestParam(value = "passingThreshold", defaultValue = "0")
+            Integer passingThreshold
     ) {
         // Fetch the group
         Group group = groupRepository.findById(groupId)
