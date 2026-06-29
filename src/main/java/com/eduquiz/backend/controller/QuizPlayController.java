@@ -119,7 +119,7 @@ public class QuizPlayController {
             postQuizStatisticRepository.save(poststat);
 
             // Calculate score
-            int score = calculateScoreAndSetAnswers(quiz, answers);
+            double score = calculateScoreAndSetAnswers(quiz, answers);
 
             // Save the result
             QuizResult result = new QuizResult();
@@ -161,7 +161,15 @@ public class QuizPlayController {
                 && result.getUser().getUserId() != loggedInUser.getUserId()) {
             return "redirect:/?error=unauthorizedRole";
         }
+        String formattedScore;
 
+        if (result.getScore() % 1 == 0) {
+            formattedScore = String.valueOf((int) result.getScore());
+        } else {
+            formattedScore = String.format("%.2f", result.getScore());
+        }
+
+        model.addAttribute("formattedScore", formattedScore);
         model.addAttribute("result", result);
         model.addAttribute("user", loggedInUser);
         model.addAttribute("group", group);
@@ -178,24 +186,57 @@ public class QuizPlayController {
      * @param answers The user's answers.
      * @return The score achieved by the user.
      */
-    private int calculateScoreAndSetAnswers(Quiz quiz, MultiValueMap<String, String> answers) {
-        int score = 0;
+    private double calculateScoreAndSetAnswers(Quiz quiz, MultiValueMap<String, String> answers) {
+        double score = 0.0;
 
         for (QuizQuestion question : quiz.getQuizQuestions()) {
             List<String> selectedAnswerIds = answers.get(String.valueOf(question.getQuizQuestionId()));
-            if (selectedAnswerIds != null && !selectedAnswerIds.isEmpty()) {
-                Set<String> selectedSet = selectedAnswerIds.stream().collect(Collectors.toSet());
-                Set<String> correctSet = question.getQuizAnswers().stream()
-                        .filter(QuizAnswer::isCorrect)
-                        .map(answer -> String.valueOf(answer.getQuizAnswerId()))
-                        .collect(Collectors.toSet());
-                if (selectedSet.equals(correctSet)) {
-                    score++;
-                }
+
+            if (selectedAnswerIds == null) {
+                selectedAnswerIds = List.of();
+            }
+
+            Set<String> selectedSet = selectedAnswerIds.stream().collect(Collectors.toSet());
+
+            Set<String> correctSet = question.getQuizAnswers().stream()
+                    .filter(QuizAnswer::isCorrect)
+                    .map(answer -> String.valueOf(answer.getQuizAnswerId()))
+                    .collect(Collectors.toSet());
+
+            if (question.getQuestionType() == QuizQuestion.QuestionType.MULTIPLE_CHOICE) {
+                score += calculateMultipleChoiceScore(question, selectedSet);
+            } else if (selectedSet.equals(correctSet)) {
+                score += 1.0;
             }
         }
 
         return score;
+    }
+    private double calculateMultipleChoiceScore(QuizQuestion question, Set<String> selectedSet) {
+        long correctAnswerCount = question.getQuizAnswers().stream()
+                .filter(QuizAnswer::isCorrect)
+                .count();
+
+        if (correctAnswerCount == 0) {
+            return 0.0;
+        }
+
+        double partialPoint = 1.0 / correctAnswerCount;
+        double questionScore = 0.0;
+
+        for (QuizAnswer answer : question.getQuizAnswers()) {
+            String answerId = String.valueOf(answer.getQuizAnswerId());
+
+            if (selectedSet.contains(answerId) && answer.isCorrect()) {
+                questionScore += partialPoint;
+            }
+
+            if (selectedSet.contains(answerId) && !answer.isCorrect()) {
+                questionScore -= partialPoint;
+            }
+        }
+
+        return Math.max(0.0, questionScore);
     }
 
     private List<Integer> extractSelectedAnswerIds(Quiz quiz, MultiValueMap<String, String> answers) {

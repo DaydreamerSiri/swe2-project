@@ -34,7 +34,7 @@ public class QuizResult {
     @JoinColumn(name = "post_quiz_statistic_id", foreignKey = @ForeignKey(name = "fk_quiz_result_post_quiz_statistic"))
     private PostQuizStatistic postQuizStatistic;
 
-    private int score;
+    private double score;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(

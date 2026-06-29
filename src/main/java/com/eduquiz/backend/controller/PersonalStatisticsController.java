@@ -78,7 +78,15 @@ public class PersonalStatisticsController {
                 if (result.getQuiz() != null && result.getQuiz().getQuizId() == quiz.getQuizId()) {
                     Map<String, Object> resultRow = new HashMap<>();
                     resultRow.put("resultId", result.getQuizResultId());
-                    resultRow.put("score", result.getScore() + " / " + totalQuestions);
+                    String scoreText;
+
+                    if (result.getScore() % 1 == 0) {
+                        scoreText = ((int) result.getScore()) + " / " + totalQuestions;
+                    } else {
+                        scoreText = String.format("%.2f", result.getScore()) + " / " + totalQuestions;
+                    }
+
+                    resultRow.put("score", scoreText);
                     resultRow.put("scoreClass", getScoreClass(result.getScore(), totalQuestions));
                     resultRows.add(resultRow);
                 }
@@ -97,7 +105,7 @@ public class PersonalStatisticsController {
         return "pages/statisticsPage-S";
     }
 
-    private String getScoreClass(int score, int totalQuestions) {
+    private String getScoreClass(double score, int totalQuestions) {
         if (totalQuestions > 0 && score == totalQuestions) {
             return "bg-[#83A054]";
         }
