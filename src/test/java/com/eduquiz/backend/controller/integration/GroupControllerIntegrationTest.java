@@ -4,6 +4,7 @@ import com.eduquiz.backend.entity.*;
 import com.eduquiz.backend.repository.GroupRepository;
 import com.eduquiz.backend.repository.QuizRepository;
 import com.eduquiz.backend.repository.UserRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -32,6 +33,9 @@ public class GroupControllerIntegrationTest {
 
     @Autowired
     private QuizRepository quizRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Test
     void testShowAllGroups() throws Exception {
@@ -99,6 +103,63 @@ public class GroupControllerIntegrationTest {
 
         assertThat(createdGroup.getGroupName()).isEqualTo("Integration Group");
         assertThat(createdGroup.getParticipants()).contains(user);
+    }
+
+    @Test
+    void testDeleteGroupRemovesGroupAndUserAssignments() throws Exception {
+        Group group = new Group();
+        group.setGroupName("Delete Group");
+        group.setGroupDescription("Description");
+        group.setGroupPassword("password");
+        group.setGroupNumber(123);
+        group = groupRepository.save(group);
+
+        User teacher = new User();
+        teacher.setRole(User.Role.TEACHER);
+        teacher.getGroups().add(group);
+
+        User student = new User();
+        student.setRole(User.Role.STUDENT);
+        student.getGroups().add(group);
+
+        teacher = userRepository.save(teacher);
+        student = userRepository.save(student);
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("loggedInUser", teacher);
+
+        mockMvc.perform(post("/groups/" + group.getGroupId() + "/delete").session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/homepage-t"));
+
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(groupRepository.findById(group.getGroupId())).isEmpty();
+        assertThat(userRepository.findByIdWithGroups(teacher.getUserId()).orElseThrow().getGroups()).isEmpty();
+        assertThat(userRepository.findByIdWithGroups(student.getUserId()).orElseThrow().getGroups()).isEmpty();
+    }
+
+    @Test
+    void testStudentCannotDeleteGroup() throws Exception {
+        Group group = new Group();
+        group.setGroupName("Protected Group");
+        group.setGroupDescription("Description");
+        group = groupRepository.save(group);
+
+        User student = new User();
+        student.setRole(User.Role.STUDENT);
+        student.getGroups().add(group);
+        student = userRepository.save(student);
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("loggedInUser", student);
+
+        mockMvc.perform(post("/groups/" + group.getGroupId() + "/delete").session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/?error=unauthorizedRole"));
+
+        assertThat(groupRepository.findById(group.getGroupId())).isPresent();
     }
 
 

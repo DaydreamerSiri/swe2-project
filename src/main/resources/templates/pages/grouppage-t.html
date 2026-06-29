@@ -102,6 +102,17 @@
         </a>
     </div>
     </div>
+
+    <div class="flex justify-center mt-8">
+        <form th:action="@{/groups/{id}/delete(id=${group.groupId})}"
+              method="post"
+              onsubmit="return confirm('Gruppe wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.');">
+            <button type="submit"
+                    class="bg-red-500 text-white px-8 py-3 rounded-lg shadow-lg font-bold">
+                Löschen
+            </button>
+        </form>
+    </div>
 </main>
 </body>
 </html>

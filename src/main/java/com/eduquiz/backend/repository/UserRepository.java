@@ -16,5 +16,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.groups WHERE u.userId = :id")
     Optional<User> findByIdWithGroups(@Param("id") int id);
 
+    boolean existsByUserIdAndGroups_GroupId(int userId, int groupId);
+
 
 }

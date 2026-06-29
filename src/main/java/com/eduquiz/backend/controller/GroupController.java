@@ -7,6 +7,7 @@ import com.eduquiz.backend.entity.User;
 import com.eduquiz.backend.repository.GroupRepository;
 import com.eduquiz.backend.repository.GroupStatisticRepository;
 import com.eduquiz.backend.repository.QuizRepository;
+import com.eduquiz.backend.repository.QuizResultRepository;
 import com.eduquiz.backend.repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
 import jakarta.transaction.Transactional;
@@ -31,12 +32,16 @@ public class GroupController {
 
     private final GroupStatisticRepository groupStatisticRepository;
 
+    private final QuizResultRepository quizResultRepository;
+
     public GroupController(GroupRepository groupRepository, UserRepository userRepository,
-                           QuizRepository quizRepository, GroupStatisticRepository groupStatisticRepository) {
+                           QuizRepository quizRepository, GroupStatisticRepository groupStatisticRepository,
+                           QuizResultRepository quizResultRepository) {
         this.groupRepository = groupRepository;
         this.userRepository = userRepository;
         this.quizRepository = quizRepository;
         this.groupStatisticRepository = groupStatisticRepository;
+        this.quizResultRepository = quizResultRepository;
     }
 
 
@@ -121,6 +126,40 @@ public class GroupController {
 
         return "redirect:/homepage-t";
     }
+
+    @Transactional
+    @PostMapping("/groups/{groupId}/delete")
+    public String deleteGroup(@PathVariable("groupId") Integer groupId, HttpSession session, Model model) {
+        if (!addLoggedInUserToModel(session, model)) {
+            return "redirect:/?error=unauthorized";
+        }
+
+        User loggedUser = (User) model.getAttribute("user");
+        if (loggedUser == null || loggedUser.getRole() != User.Role.TEACHER) {
+            return "redirect:/?error=unauthorizedRole";
+        }
+
+        if (!groupRepository.existsById(groupId)) {
+            throw new IllegalArgumentException("Gruppe nicht gefunden");
+        }
+
+        if (!userRepository.existsByUserIdAndGroups_GroupId(loggedUser.getUserId(), groupId)) {
+            return "redirect:/?error=unauthorizedRole";
+        }
+
+        quizResultRepository.deleteSelectedAnswersByQuizGroupId(groupId);
+        quizResultRepository.deleteByQuizGroupId(groupId);
+        groupRepository.deleteQuizAnswersByGroupId(groupId);
+        groupRepository.deleteQuizQuestionsByGroupId(groupId);
+        groupRepository.deleteQuizzesByGroupId(groupId);
+        groupRepository.deletePostQuizStatisticsByGroupId(groupId);
+        groupRepository.deleteGroupStatisticsByGroupId(groupId);
+        groupRepository.deleteGroupAssignments(groupId);
+        groupRepository.deleteGroupById(groupId);
+
+        return "redirect:/homepage-t";
+    }
+
     @GetMapping({"/grouppage-t/{groupId}", "/grouppage-s/{groupId}"})
     public String showGroupDetails(@PathVariable("groupId") Integer groupId, Model model, HttpSession session) {
         if (!addLoggedInUserToModel(session, model)) {
