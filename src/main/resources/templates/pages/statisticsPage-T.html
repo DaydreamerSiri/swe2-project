@@ -60,9 +60,11 @@
                                th:text="${result.user != null ? result.user : 'PLATZHALTER'}">
                             </p>
                             <!-- Punktzahl -->
-                            <p class="p-4 rounded-[70px] bg-[#83A054]"
+                            <a class="p-4 rounded-[70px] hover:shadow-lg"
+                               th:classappend="${result.scoreClass}"
+                               th:href="@{/quizplay/result/{id}(id=${result.resultId})}"
                                th:text="${result.score != null ? result.score : 'PLATZHALTER'} + ' Punkte'">
-                            </p>
+                            </a>
                         </div>
                     </div>
                 </div>

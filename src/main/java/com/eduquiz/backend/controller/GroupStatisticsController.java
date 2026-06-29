@@ -61,8 +61,10 @@ public class GroupStatisticsController {
                 // der Benutzer für jedes QuizResult existiert
                 if (result.getUser() != null) {
                     Map<String, Object> userResult = new HashMap<>();
+                    userResult.put("resultId", result.getQuizResultId());
                     userResult.put("user", result.getUser().getName());
                     userResult.put("score", result.getScore() + " / " + totalQuestions); // Ergebnis mit Gesamtfragen
+                    userResult.put("scoreClass", getScoreClass(result.getScore(), totalQuestions));
                     userResults.add(userResult);
                 } else {
                     System.err.println("Warnung: QuizResult ohne Benutzer gefunden. ID: " + result.getQuizResultId());
@@ -83,5 +85,15 @@ public class GroupStatisticsController {
         model.addAttribute("group", group);
 
         return "pages/statisticsPage-T";
+    }
+
+    private String getScoreClass(int score, int totalQuestions) {
+        if (totalQuestions > 0 && score == totalQuestions) {
+            return "bg-[#83A054]";
+        }
+        if (totalQuestions > 0 && score >= totalQuestions / 2.0) {
+            return "bg-[#FFC300]";
+        }
+        return "bg-[#FF4C4C]";
     }
 }
