@@ -28,40 +28,41 @@
 
     <div class="container mt-20 mx-auto bg-primary-steelblue rounded-[35px] pb-52">
       <form th:action="@{/quiz/{quizId}/edit(quizId=${quiz.quizId})}" method="post">
+        <input type="hidden" name="quizName" th:value="${quiz.quizName}">
+        <input type="hidden" name="quizDescription" th:value="${quiz.quizDescription}">
         <div class="flex items-center justify-between px-10">
           <a th:href="@{/grouppage-t/{groupId}(groupId=${quiz.group.groupId})}"
              class="text-4xl bg-[#D5D5D5] text-black px-8 py-2 mt-2 rounded-full shadow hover:shadow-lg mr-5">
             <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back" />
           </a>
           <div class="relative bg-[#D5D5D5] px-6 py-4 rounded-full shadow-lg mr-16 mb-2 w-full">
-            <input
-                    type="text"
-                    name="quizName"
-                    th:value="${quiz.quizName}"
-                    class="text-4xl text-center font-bold w-full bg-transparent">
+            <h2 class="text-4xl text-center font-bold" th:text="${quiz.quizName}">
+              Test
+            </h2>
           </div>
         </div>
 
         <div class="relative bg-misc-gray text-black px-6 py-4 rounded-[35px] shadow-md ml-10 mr-10 mt-5 mb-8">
-          <textarea
-                  name="quizDescription"
-                  th:text="${quiz.quizDescription}"
-                  class="w-full rounded-md px-4 py-2"></textarea>
-          <div class="mt-5">
-              <label for="passingThreshold">Bestehensgrenze:</label>
-              <input
-                      id="passingThreshold"
-                      type="number"
-                      name="passingThreshold"
-                      min="0"
-                      th:value="${quiz.passingThreshold != null ? quiz.passingThreshold : 0}">
-              <div class="mt-6">
-                  <button
-                          type="submit"
-                          class="bg-green-600 text-white px-6 py-2 rounded-full">
-                      Aenderungen speichern
-                  </button>
+          <div class="flex flex-wrap gap-4" style="align-items: flex-end;">
+              <div class="flex flex-col">
+                  <label for="passingThreshold" class="mb-2 text-sm font-semibold text-gray-700">
+                      Bestehensgrenze
+                  </label>
+                  <input
+                          id="passingThreshold"
+                          type="number"
+                          name="passingThreshold"
+                          min="0"
+                          th:value="${quiz.passingThreshold != null ? quiz.passingThreshold : 0}"
+                          class="rounded-full bg-white px-6 text-center text-xl font-bold text-black shadow-md border border-gray-300 focus:outline-none"
+                          style="box-sizing: border-box; height: 56px; width: 256px;">
               </div>
+              <button
+                      type="submit"
+                      class="bg-misc-green text-black rounded-full shadow hover:shadow-lg font-semibold"
+                      style="box-sizing: border-box; height: 56px; width: 256px; padding: 0;">
+                  Aenderungen speichern
+              </button>
           </div>
         </div>
       </form>
