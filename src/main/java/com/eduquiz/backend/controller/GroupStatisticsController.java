@@ -63,7 +63,15 @@ public class GroupStatisticsController {
                     Map<String, Object> userResult = new HashMap<>();
                     userResult.put("resultId", result.getQuizResultId());
                     userResult.put("user", result.getUser().getName());
-                    userResult.put("score", result.getScore() + " / " + totalQuestions); // Ergebnis mit Gesamtfragen
+                    String scoreText;
+
+                    if (result.getScore() % 1 == 0) {
+                        scoreText = ((int) result.getScore()) + " / " + totalQuestions;
+                    } else {
+                        scoreText = String.format("%.2f", result.getScore()) + " / " + totalQuestions;
+                    }
+
+                    userResult.put("score", scoreText); // Ergebnis mit Gesamtfragen
                     userResult.put("scoreClass", getScoreClass(result.getScore(), totalQuestions));
                     userResults.add(userResult);
                 } else {
@@ -87,7 +95,7 @@ public class GroupStatisticsController {
         return "pages/statisticsPage-T";
     }
 
-    private String getScoreClass(int score, int totalQuestions) {
+    private String getScoreClass(double score, int totalQuestions) {
         if (totalQuestions > 0 && score == totalQuestions) {
             return "bg-[#83A054]";
         }
