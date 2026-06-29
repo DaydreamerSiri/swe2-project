@@ -67,6 +67,25 @@ public class QuizController {
         return "redirect:/quizpage-t-create-questions/" + quiz.getQuizId();
     }
 
+    @PostMapping("/quiz/{quizId}/edit")
+    public String updateQuiz(
+            @PathVariable Integer quizId,
+            @RequestParam String quizName,
+            @RequestParam String quizDescription,
+            @RequestParam Integer passingThreshold
+    ) {
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new IllegalArgumentException("Quiz nicht gefunden"));
+
+        quiz.setQuizName(quizName);
+        quiz.setQuizDescription(quizDescription);
+        quiz.setPassingThreshold(passingThreshold);
+
+        quizRepository.save(quiz);
+
+        return "redirect:/quizpage-t-edit/" + quizId;
+    }
+
     /**
      * Displays all quizzes available in the system.
      */
