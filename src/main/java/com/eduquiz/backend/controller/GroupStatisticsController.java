@@ -72,7 +72,8 @@ public class GroupStatisticsController {
                     }
 
                     userResult.put("score", scoreText); // Ergebnis mit Gesamtfragen
-                    userResult.put("scoreClass", getScoreClass(result.getScore(), totalQuestions));
+                    userResult.put("passed", isPassed(result, quiz));
+                    userResult.put("scoreClass", getScoreClass(result, quiz));
                     userResults.add(userResult);
                 } else {
                     System.err.println("Warnung: QuizResult ohne Benutzer gefunden. ID: " + result.getQuizResultId());
@@ -95,12 +96,17 @@ public class GroupStatisticsController {
         return "pages/statisticsPage-T";
     }
 
-    private String getScoreClass(double score, int totalQuestions) {
-        if (totalQuestions > 0 && score == totalQuestions) {
-            return "bg-[#83A054]";
+    private boolean isPassed(QuizResult result, Quiz quiz) {
+        if (result.getPassed() != null) {
+            return result.getPassed();
         }
-        if (totalQuestions > 0 && score >= totalQuestions / 2.0) {
-            return "bg-[#FFC300]";
+        int passingThreshold = quiz.getPassingThreshold() != null ? quiz.getPassingThreshold() : 0;
+        return result.getScore() >= passingThreshold;
+    }
+
+    private String getScoreClass(QuizResult result, Quiz quiz) {
+        if (isPassed(result, quiz)) {
+            return "bg-[#83A054]";
         }
         return "bg-[#FF4C4C]";
     }

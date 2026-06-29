@@ -53,6 +53,11 @@
               th:text="'Ergebnis: ' + ${formattedScore} + ' / ' + ${totalQuestions} + ' Punkte'">
             Ergebnis
         </span>
+        <span class="ml-4 px-8 py-4 rounded-full shadow text-white"
+              th:classappend="${passed} ? 'bg-[#83A054]' : 'bg-[#FF4C4C]'"
+              th:text="${passed} ? 'bestanden' : 'nicht bestanden'">
+            Status
+        </span>
     </div>
 
     <div th:each="questionResult, questionStat : ${questionResults}"

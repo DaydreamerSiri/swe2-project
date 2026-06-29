@@ -55,13 +55,17 @@
                     </div>
 
                     <div th:if="${quiz.quizResult != null}" th:each="result : ${quiz.quizResult}">
-                        <div class="bg-[#A9A9A9] flex items-center justify-between pl-5 rounded-[70px] mb-5 w-[30rem]">
+                        <div class="bg-[#A9A9A9] flex items-center justify-between pl-5 rounded-[70px] mb-5 w-[42rem] gap-4">
                             <p class="font-semibold" th:text="${userName}">Schueler</p>
                             <a class="p-4 rounded-[70px] hover:shadow-lg"
                                th:classappend="${result.scoreClass}"
                                th:href="@{/quizplay/result/{id}(id=${result.resultId})}"
                                th:text="${result.score != null ? result.score : 'PLATZHALTER'} + ' Punkte'">
                             </a>
+                            <p class="p-4 rounded-[70px] text-white font-semibold"
+                               th:classappend="${result['passed']} ? 'bg-[#83A054]' : 'bg-[#FF4C4C]'"
+                               th:text="${result['passed']} ? 'bestanden' : 'nicht bestanden'">
+                            </p>
                         </div>
                     </div>
                 </div>

@@ -12,13 +12,10 @@
 <header>
     <div class="bg-primary-purple py-4 shadow-md">
         <div class="container mx-auto flex items-center justify-between px-4 relative">
-            <!-- Benutzer Informationen -->
             <div class="absolute left-4 flex items-center gap-4">
                 <span class="bg-white text-black px-6 py-2 rounded-full shadow" th:text="${user.role}"></span>
             </div>
-            <!-- App Name -->
             <h1 class="text-4xl font-bold text-black mx-auto text-center">EduQuiz</h1>
-            <!-- Benutzername -->
             <div>
                 <div th:replace="fragments/userDropdown :: userDropdown"></div>
             </div>
@@ -33,38 +30,36 @@
             <img src="/image/zurück-CiAxNnDS.png" class="w-8 h-8" alt="Back">
         </a>
         <div class="bg-[#D5D5D5] py-4 px-6 rounded-full shadow-lg w-[50rem]">
-            <h2 class="text-3xl font-bold text-center">Gesamtstatistik der Schüler</h2>
+            <h2 class="text-3xl font-bold text-center">Gesamtstatistik der Schueler</h2>
         </div>
     </div>
 
-    <!-- Bedingung: Keine Quizzes -->
     <div th:if="${#lists.isEmpty(quizzes)}" class="text-center mt-10">
-        <p class="text-2xl font-bold text-red-600">Es sind keine Statistiken für diese Gruppe verfügbar.</p>
+        <p class="text-2xl font-bold text-red-600">Es sind keine Statistiken fuer diese Gruppe verfuegbar.</p>
     </div>
 
-    <!-- Iteriere über Quizzes -->
     <div th:if="${!#lists.isEmpty(quizzes)}" th:each="quiz : ${quizzes}">
         <div class="bg-[#D5D5D5] mx-44 mt-20 pb-4 rounded-[70px] border-black border-[3px]">
-            <!-- Quiz-Titel -->
             <div class="flex justify-normal items-center mt-6 ml-12 mb-10">
                 <p class="font-bold text-3xl pr-32" th:text="'Quiz: ' + ${quiz.quizName}"></p>
             </div>
 
             <div class="flex justify-between mt-5">
-                <!-- Benutzer Ergebnisse -->
                 <div class="ml-12">
                     <div th:if="${quiz.quizResult != null}" th:each="result : ${quiz.quizResult}">
-                        <div class="bg-[#A9A9A9] flex items-center justify-between pl-5 rounded-[70px] mb-5 w-[30rem]">
-                            <!-- Benutzername -->
+                        <div class="bg-[#A9A9A9] flex items-center justify-between pl-5 rounded-[70px] mb-5 w-[42rem] gap-4">
                             <p class="font-semibold"
                                th:text="${result.user != null ? result.user : 'PLATZHALTER'}">
                             </p>
-                            <!-- Punktzahl -->
                             <a class="p-4 rounded-[70px] hover:shadow-lg"
                                th:classappend="${result.scoreClass}"
                                th:href="@{/quizplay/result/{id}(id=${result.resultId})}"
                                th:text="${result.score != null ? result.score : 'PLATZHALTER'} + ' Punkte'">
                             </a>
+                            <p class="p-4 rounded-[70px] text-white font-semibold"
+                               th:classappend="${result['passed']} ? 'bg-[#83A054]' : 'bg-[#FF4C4C]'"
+                               th:text="${result['passed']} ? 'bestanden' : 'nicht bestanden'">
+                            </p>
                         </div>
                     </div>
                 </div>

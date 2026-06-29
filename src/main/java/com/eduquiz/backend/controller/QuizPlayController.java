@@ -129,6 +129,8 @@ public class QuizPlayController {
             result.setPostQuizStatistic(poststat);
             result.setScore(score);
             result.setSelectedAnswerIds(extractSelectedAnswerIds(quiz, answers));
+            int passingThreshold = quiz.getPassingThreshold() != null ? quiz.getPassingThreshold() : 0;
+            result.setPassed(score >= passingThreshold);
 
             QuizResult savedResult = quizPlayRepository.save(result);
 
@@ -168,8 +170,11 @@ public class QuizPlayController {
         } else {
             formattedScore = String.format("%.2f", result.getScore());
         }
+        int passingThreshold = quiz.getPassingThreshold() != null ? quiz.getPassingThreshold() : 0;
+        boolean passed = result.getPassed() != null ? result.getPassed() : result.getScore() >= passingThreshold;
 
         model.addAttribute("formattedScore", formattedScore);
+        model.addAttribute("passed", passed);
         model.addAttribute("result", result);
         model.addAttribute("user", loggedInUser);
         model.addAttribute("group", group);

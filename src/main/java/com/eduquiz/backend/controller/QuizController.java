@@ -38,7 +38,9 @@ public class QuizController {
             @RequestParam("quizDescription") String quizDescription,
             @RequestParam("timeLimitMinutes") Integer timeLimitMinutes,
             @RequestParam("groupId") Integer groupId, // Group ID is required
-            @RequestParam(value = "visibility", defaultValue = "PUBLIC") String visibility
+            @RequestParam(value = "visibility", defaultValue = "PUBLIC") String visibility,
+            @RequestParam(value = "passingThreshold", defaultValue = "0")
+            Integer passingThreshold
     ) {
         // Fetch the group
         Group group = groupRepository.findById(groupId)
@@ -50,6 +52,7 @@ public class QuizController {
         quiz.setQuizDescription(quizDescription);
         quiz.setTimeLimitMinutes(timeLimitMinutes);
         quiz.setGroup(group); // Associate the quiz with the group
+        quiz.setPassingThreshold(passingThreshold);
 
         try {
             quiz.setVisibility(Quiz.Visibility.valueOf(visibility.toUpperCase()));
@@ -62,6 +65,25 @@ public class QuizController {
 
         // Redirect back to the group page
         return "redirect:/quizpage-t-create-questions/" + quiz.getQuizId();
+    }
+
+    @PostMapping("/quiz/{quizId}/edit")
+    public String updateQuiz(
+            @PathVariable Integer quizId,
+            @RequestParam String quizName,
+            @RequestParam String quizDescription,
+            @RequestParam Integer passingThreshold
+    ) {
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new IllegalArgumentException("Quiz nicht gefunden"));
+
+        quiz.setQuizName(quizName);
+        quiz.setQuizDescription(quizDescription);
+        quiz.setPassingThreshold(passingThreshold);
+
+        quizRepository.save(quiz);
+
+        return "redirect:/quizpage-t-edit/" + quizId;
     }
 
     /**
